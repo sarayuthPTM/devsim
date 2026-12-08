@@ -9,6 +9,18 @@ body {
     color: #e2e8f0;
 }
 
+/* ตัวอักษรในเมนู Dropdown (<option> / <optgroup>) สีดำคมชัดบนพื้นขาวเมื่อกดเลือก */
+select option {
+    color: #000000 !important;
+    background-color: #ffffff !important;
+}
+
+select optgroup {
+    color: #0f172a !important;
+    background-color: #f1f5f9 !important;
+    font-weight: 700;
+}
+
 /* แถบเลื่อน (Custom Scrollbar) สำหรับพื้นที่ Workspace */
 ::-webkit-scrollbar {
     width: 10px;
