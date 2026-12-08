@@ -376,7 +376,7 @@ const renderStatusBarHtml = (os, isCompact = false) => {
     const compactClass = isCompact ? 'os-statusbar-compact' : '';
     if (os === 'android') {
         return `
-            <div class="os-statusbar os-statusbar-android ${compactClass} bg-[#0f172a] text-white text-[11px] font-medium">
+            <div class="os-statusbar os-statusbar-android ${compactClass} bg-[#1b1c1f] text-white text-[11px] font-medium">
                 <div class="flex items-center gap-1.5">
                     <span class="font-semibold tracking-tight js-live-clock">${time}</span>
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" class="text-white/80"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 002 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
@@ -424,19 +424,21 @@ const renderBrowserBars = (vid, os, meta) => {
         bottomEl.classList.add('hidden');
         topEl.classList.remove('hidden');
         topEl.innerHTML = `
-            <div class="bg-[#1b1f27] border-b border-gray-700/80 px-2.5 py-2 flex items-center gap-2 text-gray-200 select-none">
-                <button type="button" data-action="go-home" class="p-1 rounded-full hover:bg-white/10 text-gray-300" title="กลับหน้าจอโฮม">
-                    <svg width="15" height="15" fill="currentColor" viewBox="0 0 256 256"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68Z"/></svg>
+            <div class="bg-[#1b1c1f] border-b border-white/10 px-2.5 py-2 flex items-center gap-2 text-[#e3e3e3] select-none">
+                <button type="button" data-action="go-home" class="p-1 rounded-full hover:bg-white/10 text-[#c4c7c5]" title="หน้าแรก / กลับหน้าจอหลัก">
+                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
                 </button>
-                <button type="button" data-action="focus-url" class="flex-1 bg-[#2b303c] hover:bg-[#323846] rounded-full px-3 py-1.5 flex items-center gap-1.5 min-w-0 text-left transition-colors" title="คลิกเพื่อแก้ URL เว็บที่แถบด้านบน">
-                    <span class="text-emerald-400 text-[10px]">🔒</span>
-                    <span class="text-[12px] text-gray-100 truncate font-medium">${escapeHtml(meta.domain)}</span>
+                <button type="button" data-action="focus-url" class="flex-1 bg-[#2b2d30] hover:bg-[#35373b] rounded-full px-3 py-1.5 flex items-center gap-2 min-w-0 text-left transition-colors" title="คลิกเพื่อเปลี่ยน URL เว็บที่แถบด้านบน">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" class="text-[#c4c7c5] shrink-0"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                    <span class="text-[12px] text-[#e3e3e3] truncate font-normal">${escapeHtml(meta.domain)}</span>
                 </button>
-                <button type="button" data-action="install-demo" class="px-2 py-1 rounded-full bg-emerald-600/90 hover:bg-emerald-500 text-white text-[10px] font-semibold flex items-center gap-1 shadow-sm animate-pulse shrink-0" title="กดเพื่อสาธิตติดตั้งแอปลง Android">
-                    <span>📲</span><span>ติดตั้ง</span>
+                <button type="button" data-action="reload-view" class="p-1 rounded-full hover:bg-white/10 text-[#c4c7c5] shrink-0" title="โหลดหน้านี้ซ้ำ">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
                 </button>
-                <span class="w-5 h-5 rounded-md border-[1.5px] border-gray-300 text-[10px] font-bold flex items-center justify-center text-gray-200 shrink-0">1</span>
-                <button type="button" data-action="install-demo" class="p-1 rounded-full hover:bg-white/10 text-gray-100 font-bold text-sm leading-none shrink-0" title="เมนู Chrome (⋮)">⋮</button>
+                <span class="w-[18px] h-[18px] rounded-[5px] border-[1.7px] border-[#c4c7c5] text-[10px] font-bold flex items-center justify-center text-[#e3e3e3] shrink-0">1</span>
+                <button type="button" data-action="install-demo" class="relative p-1 rounded-full hover:bg-white/10 text-[#e3e3e3] shrink-0 ring-1 ring-[#a8c7fa]/60 bg-[#a8c7fa]/15 animate-pulse" title="เมนู Chrome (⋮) - กดเพื่อเพิ่มลงหน้าจอหลัก">
+                    <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+                </button>
             </div>
         `;
     } else {
@@ -489,13 +491,17 @@ const renderBottomNav = (vid, os) => {
     navEl.classList.remove('hidden');
 
     if (os === 'android') {
-        navEl.className = 'os-bottom-nav bg-[#0b0f19] border-t border-gray-800/80 h-8 px-8 justify-around text-gray-400';
+        navEl.className = 'os-bottom-nav bg-[#0d0e11] h-8 px-10 justify-around text-gray-400/80';
         navEl.innerHTML = `
-            <button type="button" data-action="go-home" class="px-3 py-1 hover:text-white transition-colors text-xs" title="ย้อนกลับ / โฮม">◁</button>
-            <button type="button" data-action="go-home" class="px-4 py-1 hover:text-white transition-colors" title="กลับหน้าจอหลัก Android (Home)">
-                <span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-current"></span>
+            <button type="button" data-action="switch-app" class="px-4 py-1 hover:text-white transition-colors" title="แอปล่าสุด / โหมดแอป">
+                <svg width="13" height="13" fill="currentColor" viewBox="0 0 24 24"><rect x="4" y="4" width="2.2" height="16" rx="1"/><rect x="10.9" y="4" width="2.2" height="16" rx="1"/><rect x="17.8" y="4" width="2.2" height="16" rx="1"/></svg>
             </button>
-            <button type="button" data-action="switch-app" class="px-3 py-1 hover:text-white transition-colors text-xs" title="สลับเป็นโหมดแอป">▢</button>
+            <button type="button" data-action="go-home" class="px-5 py-1 hover:text-white transition-colors" title="กลับหน้าจอหลัก Android (Home)">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="4"/></svg>
+            </button>
+            <button type="button" data-action="go-home" class="px-4 py-1 hover:text-white transition-colors" title="ย้อนกลับ / โฮม">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
         `;
     } else {
         navEl.className = 'os-bottom-nav bg-[#121417] h-5';
@@ -817,47 +823,87 @@ const openInstallWalkthrough = (vid, step = 1) => {
             `;
         }
     } else {
-        // Android Chrome Install Flow
+        // Android Chrome Real Overflow Menu (⋮) & Material You Install Dialog (เหมือน Chrome Android จริง 100%)
         if (step === 1) {
             overlay.innerHTML = `
-                <div class="absolute inset-0 bg-black/45 flex flex-col items-end justify-start p-2.5">
-                    <div class="animate-sheet-up w-64 bg-[#202632] text-white rounded-2xl border border-gray-600/70 shadow-2xl overflow-hidden text-xs">
-                        <div class="px-3.5 py-2.5 bg-[#151a22] border-b border-gray-700 flex items-center justify-between">
-                            <span class="text-[11px] font-semibold text-emerald-300">เมนู Chrome (⋮)</span>
-                            <button type="button" data-action="close-install" class="text-gray-400 hover:text-white">✕</button>
+                <div data-action="close-install" class="absolute inset-0 bg-black/35 flex flex-col items-end justify-start p-2">
+                    <div data-action="noop" class="animate-sheet-up w-[258px] bg-[#282a2e] text-[#e3e3e3] rounded-2xl border border-white/10 shadow-2xl overflow-hidden text-[13px]">
+                        <!-- Top 5 Action Icons Bar (เหมือน Chrome Android จริง) -->
+                        <div class="grid grid-cols-5 items-center py-2.5 px-2 border-b border-white/10 text-[#c4c7c5]">
+                            <span class="flex justify-center opacity-40"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+                            <span class="flex justify-center hover:text-white"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+                            <span class="flex justify-center hover:text-white"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span>
+                            <span class="flex justify-center hover:text-white"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+                            <button type="button" data-action="reload-view" class="flex justify-center hover:text-white" title="รีเฟรชหน้าเว็บ"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
                         </div>
-                        <div class="divide-y divide-gray-700/60">
-                            <div class="px-3.5 py-2.5 flex items-center gap-2.5 opacity-60"><span>➕</span><span>แท็บใหม่</span></div>
-                            <div class="px-3.5 py-2.5 flex items-center gap-2.5 opacity-60"><span>⭐</span><span>เพิ่มบุ๊กมาร์ก</span></div>
-                            <button type="button" data-action="install-step-2" class="w-full px-3.5 py-3 flex items-center justify-between bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 font-semibold transition-colors">
-                                <span class="flex items-center gap-2"><span>📲</span><span>ติดตั้งแอป / เพิ่มหน้าหลัก</span></span>
-                                <span class="px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[9px] animate-pulse">กดตรงนี้</span>
+
+                        <!-- Chrome Menu Items (Monochrome Vector Icons แบบ Android Chrome แท้) -->
+                        <div class="py-1.5 max-h-[430px] overflow-y-auto">
+                            <div class="px-4 py-2.5 flex items-center gap-3.5 opacity-80">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+                                <span>แท็บใหม่</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex items-center gap-3.5 opacity-80">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/><path d="M3 11h18M5 11l2-5h10l2 5"/></svg>
+                                <span>แท็บไม่ระบุตัวตนใหม่</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex items-center gap-3.5 opacity-80">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                <span>ประวัติการเข้าชม</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex items-center gap-3.5 opacity-80">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.5 5.8 21 7 14 2 9.3 9 8.5 12 2"/></svg>
+                                <span>บุ๊กมาร์ก</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex items-center gap-3.5 opacity-80">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+                                <span>แชร์...</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex items-center gap-3.5 opacity-80">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                                <span>ค้นหาในหน้าเว็บ</span>
+                            </div>
+                            <button type="button" data-action="install-step-2" class="w-full px-4 py-2.5 flex items-center justify-between bg-[#a8c7fa]/15 hover:bg-[#a8c7fa]/25 text-[#a8c7fa] font-medium transition-colors border-y border-white/5">
+                                <span class="flex items-center gap-3.5">
+                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5"/></svg>
+                                    <span>เพิ่มลงในหน้าจอหลัก</span>
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#a8c7fa] text-[#062e6f] text-[10px] font-bold animate-pulse">แตะ</span>
                             </button>
-                            <div class="px-3.5 py-2.5 flex items-center gap-2.5 opacity-60"><span>🔗</span><span>แชร์...</span></div>
-                            <div class="px-3.5 py-2.5 flex items-center gap-2.5 opacity-60"><span>⚙️</span><span>การตั้งค่า</span></div>
+                            <div class="px-4 py-2.5 flex items-center justify-between opacity-80">
+                                <span class="flex items-center gap-3.5">
+                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                                    <span>เว็บไซต์เดสก์ท็อป</span>
+                                </span>
+                                <span class="w-4 h-4 rounded-[3px] border border-gray-400"></span>
+                            </div>
+                            <div class="px-4 py-2.5 flex items-center gap-3.5 opacity-80">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                                <span>การตั้งค่า</span>
+                            </div>
                         </div>
                     </div>
                 </div>
             `;
         } else {
+            // Material You Dialog "ติดตั้งแอป / เพิ่มลงในหน้าจอหลัก" ของ Android Chrome
             overlay.innerHTML = `
-                <div class="absolute inset-0 bg-black/55 backdrop-blur-[2px] flex flex-col justify-end">
-                    <div class="animate-sheet-up bg-[#1f2630] text-white rounded-t-3xl border-t border-gray-600/70 p-4 space-y-4 shadow-2xl">
-                        <div class="w-10 h-1 bg-gray-500/60 rounded-full mx-auto"></div>
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold">ติดตั้งแอปพลิเคชันหรือไม่?</span>
-                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">Android PWA</span>
-                        </div>
-                        <div class="bg-[#141922] rounded-2xl p-3 flex items-center gap-3 border border-gray-700/60">
-                            ${renderAppIconMarkup(meta, 'w-12 h-12', 'rounded-full')}
+                <div data-action="close-install" class="absolute inset-0 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-5">
+                    <div data-action="noop" class="animate-app-in bg-[#282a2e] text-[#e3e3e3] rounded-[28px] border border-white/10 p-5 space-y-4 shadow-2xl w-full max-w-[300px]">
+                        <div class="text-lg font-medium text-white">ติดตั้งแอป</div>
+                        <div class="flex items-center gap-3.5 bg-[#1e2024] rounded-2xl p-3 border border-white/5">
+                            ${renderAppIconMarkup(meta, 'w-12 h-12', 'rounded-xl')}
                             <div class="min-w-0">
-                                <div class="text-sm font-semibold truncate">${escapeHtml(meta.name)}</div>
-                                <div class="text-[11px] text-gray-400 truncate font-mono">${escapeHtml(meta.domain)}</div>
+                                <div class="text-sm font-semibold text-white truncate">${escapeHtml(meta.name)}</div>
+                                <div class="text-[11px] text-[#c4c7c5] truncate font-mono">${escapeHtml(meta.domain)}</div>
                             </div>
                         </div>
-                        <div class="flex justify-end gap-2 pt-1 pb-1">
-                            <button type="button" data-action="close-install" class="px-4 py-2 rounded-full text-xs text-gray-300 hover:bg-white/10">ยกเลิก</button>
-                            <button type="button" data-action="install-confirm" class="px-5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-lg animate-pulse">ติดตั้ง</button>
+                        <p class="text-[12px] text-[#c4c7c5] leading-relaxed">
+                            จะเพิ่มไอคอนแอปลงในหน้าจอหลักของ Android และเปิดใช้งานแบบเต็มหน้าจอเหมือนแอปในเครื่อง
+                        </p>
+                        <div class="flex justify-end gap-2 pt-1">
+                            <button type="button" data-action="close-install" class="px-4 py-2 rounded-full text-xs font-medium text-[#a8c7fa] hover:bg-[#a8c7fa]/10 transition-colors">ยกเลิก</button>
+                            <button type="button" data-action="install-confirm" class="px-5 py-2 rounded-full bg-[#a8c7fa] hover:bg-[#d3e3fd] text-[#062e6f] text-xs font-semibold shadow-md animate-pulse transition-colors">ติดตั้ง</button>
                         </div>
                     </div>
                 </div>
@@ -1614,7 +1660,8 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
         const actionEl = e.target.closest('[data-action]');
         if (!actionEl) return;
         const action = actionEl.dataset.action;
-        if (action === 'launch-app') launchAppFromHome(vid);
+        if (action === 'noop') return;
+        else if (action === 'launch-app') launchAppFromHome(vid);
         else if (action === 'go-home') setViewScreenMode(vid, 'home');
         else if (action === 'switch-app') setViewScreenMode(vid, 'app');
         else if (action === 'switch-browser') setViewScreenMode(vid, 'browser');
@@ -2205,10 +2252,10 @@ const init = () => {
         }
     }
 
-    // หากไม่ได้เปิดจากลิงก์แชร์ ให้เปิดหน้าจอเริ่มต้น: iPhone 17 (Safari), Samsung Galaxy S24 (App) และ Desktop 1080p
+    // หากไม่ได้เปิดจากลิงก์แชร์ ให้เปิดหน้าจอเริ่มต้น: iPhone 17 (Safari), Samsung Galaxy S24 (Chrome) และ Desktop 1080p
     if (!loadedFromShare) {
         createView('iphone-17', { deviceKey: 'iphone-17', screenMode: 'browser', x: 40, y: 30, isLocked: true });
-        createView('samsung-s24', { deviceKey: 'samsung-s24', screenMode: 'app', x: 475, y: 30, isLocked: true });
+        createView('samsung-s24', { deviceKey: 'samsung-s24', screenMode: 'browser', x: 475, y: 30, isLocked: true });
         createView('desktop-1080p', { deviceKey: 'desktop-1080p', screenMode: 'app', x: 880, y: 30, isLocked: true });
 
         // คำนวณและปรับขนาดอัตโนมัติให้พอดีกับหน้าจอของผู้ใช้ทันที
