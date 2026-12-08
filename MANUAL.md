@@ -26,10 +26,14 @@
 
 ## 2. การควบคุมและการจัดการหน้าจออุปกรณ์
 - **การเปลี่ยนรุ่นอุปกรณ์:**  
-  คลิกที่เมนู Dropdown บนแถบหัวของแต่ละหน้าต่าง มีรุ่นให้เลือกครบ:
-  - **Phones:** iPhone 17, iPhone 17 Pro, iPhone 17 Pro Max
-  - **Tablets:** iPad Air (10.9")
+  คลิกที่เมนู Dropdown บนแถบหัวของแต่ละหน้าต่าง มีรุ่นให้เลือกครบทั้ง 2 ค่าย:
+  - **Phones:** iPhone 17, iPhone 17 Pro, iPhone 17 Pro Max, Samsung Galaxy S24, Samsung S24 Ultra, Google Pixel 9
+  - **Tablets:** iPad Air (iPadOS), Galaxy Tab S9 (Android)
   - **Desktops / Laptops:** Laptop (1366×768), HD 720p, Full HD 1080p, 2K 1440p
+- **โหมดจำลองเว็บแอปลงเครื่อง iPhone & Android (PWA Mode):**  
+  - กดปุ่ม **📲 เทียบแอป iOS / Android** ด้านบน เพื่อจัดหน้าจอ iPhone และ Samsung Galaxy S24 คู่กันบนหน้าจอโฮมทันที
+  - สลับโหมดบนหัวเครื่องได้ 3 แบบ: **🏠 โฮม** (หน้าจอหลักพร้อมไอคอนแอปอัตโนมัติ + Splash Screen), **📱 แอป** (เต็มจอ Standalone + Status Bar ไม่มีแถบ URL), **🌐 เว็บ** (แสดงแถบเบราว์เซอร์ Safari / Chrome)
+  - กดปุ่ม **📲 ติดตั้ง** เพื่อเปิดจำลองขั้นตอนการ *"เพิ่มไปยังหน้าจอโฮม"* ของทั้ง iPhone และ Android เอาไว้สาธิตให้ผู้ใช้ดูได้ทันที
 - **เพิ่มหน้าจอใหม่ (Add View):**  
   คลิกปุ่มสีเขียว **Add View** ที่แถบเมนูด้านบน เพื่อเปิดหน้าต่างอุปกรณ์เพิ่มเข้ามา
 - **หมุนหน้าจอ (Rotate Screen):**  

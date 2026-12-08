@@ -1,15 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DevSim - Multi-Device Simulator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>DevSim - Multi-Device & PWA Simulator</title>
+
+    <!-- PWA & Mobile Home Screen Support -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DevSim">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0b0f19">
     
     <!-- Load Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Load Inter Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Load Inter & Prompt Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- Custom Stylesheet -->
     <link rel="stylesheet" href="style.css">
@@ -54,12 +64,15 @@
             </div>
 
             <!-- Quick Presets -->
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                 <button id="btn-preset-demo" class="text-xs bg-blue-950/60 border border-blue-500/40 text-blue-300 hover:bg-blue-900 px-3 py-2 rounded-xl transition-colors font-medium flex items-center gap-1">
                     🌟 <span>เว็บทดสอบ Demo</span>
                 </button>
                 <button id="btn-preset-wiki" class="text-xs bg-[#1a1d24] border border-gray-700 text-gray-300 hover:bg-gray-700 px-3 py-2 rounded-xl transition-colors font-medium flex items-center gap-1">
                     🌐 <span>Wikipedia</span>
+                </button>
+                <button id="btn-preset-pwa-compare" class="text-xs bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-900 px-3 py-2 rounded-xl transition-colors font-medium flex items-center gap-1.5" title="จำลองเทียบหน้าจอโฮม & แอปลงเครื่อง iPhone (iOS) และ Android พร้อมกัน">
+                    📲 <span>เทียบแอป iOS / Android</span>
                 </button>
             </div>
         </div>
@@ -153,8 +166,8 @@
             <div class="p-6 space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-400 mb-1">Device Name</label>
-                    <input type="text" id="input-dev-name" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-4 py-2.5 text-gray-100 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" placeholder="e.g. My Custom Monitor">
-                    <p class="text-xs text-gray-500 mt-1">Tip: Include "iPhone" to enable notch. Width &gt; 1000px acts as Desktop.</p>
+                    <input type="text" id="input-dev-name" class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-4 py-2.5 text-gray-100 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" placeholder="e.g. Samsung S24 Ultra หรือ My iPhone">
+                    <p class="text-xs text-gray-500 mt-1">Tip: ใส่คำว่า "iPhone" เพื่อใช้เกาะ Dynamic Island หรือ "Android"/"Samsung"/"Pixel" เพื่อใช้กล้อง Punch-Hole</p>
                 </div>
                 
                 <div class="grid grid-cols-2 gap-4">
@@ -263,6 +276,28 @@
                         </p>
                     </div>
                 </div>
+
+                <!-- วิธีบันทึกเป็นแอปลงเครื่องจริง (iOS & Android PWA) -->
+                <div class="bg-[#13161c] p-3.5 rounded-xl border border-emerald-500/30 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
+                            <span>📲</span> วิธีเพิ่มลงหน้าจอโฮมเหมือนแอปจริง (iPhone &amp; Android)
+                        </span>
+                        <button id="btn-install-pwa" class="hidden px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold rounded-lg transition-colors shrink-0">
+                            ติดตั้งลงเครื่องนี้
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-gray-300">
+                        <div class="bg-[#0b0f19]/80 p-2 rounded-lg border border-gray-800">
+                            <span class="font-semibold text-blue-300">🍎 iPhone / iPad (Safari):</span><br>
+                            กดไอคอนแชร์ <span class="font-mono bg-gray-800 px-1 rounded">⎙</span> ➔ เลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b>
+                        </div>
+                        <div class="bg-[#0b0f19]/80 p-2 rounded-lg border border-gray-800">
+                            <span class="font-semibold text-emerald-300">🤖 Android (Chrome):</span><br>
+                            กดเมนู <span class="font-mono bg-gray-800 px-1 rounded">⋮</span> ➔ เลือก <b>"เพิ่มลงในหน้าจอหลัก / ติดตั้งแอป"</b>
+                        </div>
+                    </div>
+                </div>
             </div>
             
             <!-- Footer -->
@@ -358,8 +393,24 @@
                     <ul class="text-xs space-y-1.5 text-gray-300 list-disc list-inside">
                         <li><b>🌐 แชร์ออนไลน์ 24 ชม. (คนละวงแลน / เน็ตมือถือ):</b> ลิงก์ออนไลน์ผ่าน Vercel ส่งให้ใครในโลกเปิดดูก็ได้ทันที โดยที่คุณไม่ต้องเปิดคอมหรือรันไฟล์ใดๆ ในเครื่องทิ้งไว้</li>
                         <li><b>📶 แชร์ในวง Wi-Fi:</b> สำหรับทดสอบในเครือข่ายภายในวงเดียวกัน</li>
-                        <li><b>📱 สแกน QR Code:</b> ใช้กล้องมือถือหรือแท็บเล็ตสแกน QR Code จากหน้าต่างแชร์เพื่อเปิดได้ทันที</li>
-                        <li><b>📌 แนบสถานะหน้าจอ:</b> เมื่อเปิดตัวเลือกนี้ ลิงก์ที่แชร์จะบันทึกอุปกรณ์ พิกัด และ URL ปัจจุบันไปด้วย ผู้รับที่เปิดจะได้หน้าจอเหมือนที่คุณจัดไว้เป๊ะๆ 100%</li>
+                        <li><b>📱 สแกน QR Code:</b> ใช้กล้องมือถือหรือแท็บเล็ตสแกน QR Code จากหน้าต่างแชร์เพื่อเปิดได้ทันที และกดเพิ่มลงหน้าจอโฮมเหมือนแอปจริงได้</li>
+                        <li><b>📌 แนบสถานะหน้าจอ:</b> เมื่อเปิดตัวเลือกนี้ ลิงก์ที่แชร์จะบันทึกอุปกรณ์ พิกัด โหมดจอ (โฮม/แอป/เว็บ) และ URL ปัจจุบันไปด้วย</li>
+                    </ul>
+                </div>
+
+                <!-- หมวด 6: โหมดจำลองแอปมือถือ (PWA Home Screen & Install Demo) -->
+                <div class="bg-[#13161c] p-4 rounded-xl border border-emerald-500/30 space-y-2">
+                    <h4 class="font-semibold text-white flex items-center gap-2 text-sm">
+                        <span class="text-emerald-400">📲</span> 6. จำลองเว็บแอปลงเครื่อง iPhone &amp; Android (PWA Mode)
+                    </h4>
+                    <ul class="text-xs space-y-1.5 text-gray-300 list-disc list-inside">
+                        <li><b>ปุ่ม 📲 เทียบแอป iOS / Android:</b> จัดหน้าจอ iPhone 17 และ Samsung Galaxy S24 คู่กันเพื่อทดสอบการแสดงผลแบบแอปติดตั้งลงเครื่อง</li>
+                        <li><b>สลับโหมด 3 แบบบนหัวเครื่อง:</b>
+                            <span class="text-emerald-300">🏠 โฮม</span> (หน้าหลักมือถือพร้อมไอคอนแอปอัตโนมัติ แตะเพื่อเปิดแบบมี Splash Screen),
+                            <span class="text-blue-300">📱 แอป</span> (เปิดเต็มจอ Standalone + Status Bar ไม่มีแถบ URL),
+                            <span class="text-amber-300">🌐 เว็บ</span> (เปิดใน Safari / Chrome มีแถบ URL และปุ่มแชร์)
+                        </li>
+                        <li><b>ปุ่ม 📲 สาธิตติดตั้ง:</b> จำลองขั้นตอนการกด <i>"เพิ่มไปยังหน้าจอโฮม"</i> ของ iOS Share Sheet และ Android Chrome Install Sheet เพื่อใช้สาธิตให้ผู้ใช้งานดูได้ทันที</li>
                     </ul>
                 </div>
 

@@ -1,0 +1,25 @@
+{
+  "name": "DevSim - Multi-Device & PWA Simulator",
+  "short_name": "DevSim",
+  "description": "ระบบจำลองหน้าจอมือถือ iPhone / Android และโหมดติดตั้งเว็บแอป (PWA)",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
