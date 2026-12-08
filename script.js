@@ -370,7 +370,7 @@ const getDeviceOs = (config, width) => {
     return 'ios';
 };
 
-/** สร้าง HTML แถบสถานะด้านบน (Status Bar) เหมือน iOS / Android จริง */
+/** สร้าง HTML แถบสถานะด้านบน (Status Bar) เหมือน iOS / Android จริง 100% */
 const renderStatusBarHtml = (os, isCompact = false) => {
     const time = getCurrentTimeStr();
     const compactClass = isCompact ? 'os-statusbar-compact' : '';
@@ -379,85 +379,99 @@ const renderStatusBarHtml = (os, isCompact = false) => {
             <div class="os-statusbar os-statusbar-android ${compactClass} bg-[#0f172a] text-white text-[11px] font-medium">
                 <div class="flex items-center gap-1.5">
                     <span class="font-semibold tracking-tight js-live-clock">${time}</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" class="text-white/80"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 002 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
                 </div>
                 <div class="flex items-center gap-1.5 text-[10px]">
                     <span class="font-semibold">5G</span>
                     <svg width="13" height="11" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="8" width="2.5" height="4" rx="0.5"/><rect x="5" y="5.5" width="2.5" height="6.5" rx="0.5"/><rect x="9" y="3" width="2.5" height="9" rx="0.5"/><rect x="13" y="0.5" width="2.5" height="11.5" rx="0.5"/></svg>
                     <svg width="13" height="11" viewBox="0 0 24 20" fill="currentColor"><path d="M12 18a2 2 0 100-4 2 2 0 000 4zm-4.95-4.95a7 7 0 019.9 0l1.41-1.41a9 9 0 00-12.72 0l1.41 1.41zm-3.54-3.54a12 12 0 0116.98 0l1.41-1.41a14 14 0 00-19.8 0l1.41 1.41z"/></svg>
-                    <span class="flex items-center gap-0.5 text-[10px]"><span>96%</span><span class="inline-block w-4 h-2.5 border border-white/80 rounded-[2px] p-[1px]"><span class="block h-full w-full bg-emerald-400 rounded-[1px]"></span></span></span>
+                    <span class="flex items-center gap-0.5 text-[10px] font-semibold"><span>95%</span><span class="inline-block w-4 h-2.5 border border-white/80 rounded-[2px] p-[1px]"><span class="block h-full w-full bg-emerald-400 rounded-[1px]"></span></span></span>
                 </div>
             </div>
         `;
     }
     return `
-        <div class="os-statusbar os-statusbar-ios ${compactClass} bg-[#0f172a] text-white text-[12px] font-semibold">
-            <span class="tracking-tight js-live-clock">${time}</span>
+        <div class="os-statusbar os-statusbar-ios ${compactClass} bg-[#121417] text-white text-[13px] font-semibold">
+            <div class="flex items-center gap-1">
+                <span class="tracking-tight js-live-clock">${time}</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="opacity-90"><path d="M4.27 3L3 4.27l4.23 4.23C6.46 9.67 6 11.2 6 13v4l-2 2v1h13.73l2 2L21 20.73 4.27 3zM12 23c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-4c0-3.07-1.64-5.64-4.5-6.32V6c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68l7.5 7.5V17z"/></svg>
+            </div>
             <div class="flex items-center gap-1.5">
-                <svg width="14" height="11" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="8" width="2.5" height="4" rx="0.7"/><rect x="5" y="5.5" width="2.5" height="6.5" rx="0.7"/><rect x="9" y="3" width="2.5" height="9" rx="0.7"/><rect x="13" y="0.5" width="2.5" height="11.5" rx="0.7"/></svg>
-                <span class="text-[10px] font-bold">5G</span>
-                <span class="inline-flex items-center"><span class="w-5 h-2.5 border border-white/80 rounded-[3px] p-[1px] inline-block"><span class="block h-full w-[88%] bg-white rounded-[1px]"></span></span><span class="w-[1.5px] h-1 bg-white/80 rounded-r ml-[1px]"></span></span>
+                <svg width="14" height="11" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="8.5" width="2.4" height="3.5" rx="0.7"/><rect x="5" y="6" width="2.4" height="6" rx="0.7"/><rect x="9" y="3.5" width="2.4" height="8.5" rx="0.7"/><rect x="13" y="1" width="2.4" height="11" rx="0.7" opacity="0.35"/></svg>
+                <svg width="14" height="11" viewBox="0 0 24 20" fill="currentColor"><path d="M12 18a2 2 0 100-4 2 2 0 000 4zm-4.95-4.95a7 7 0 019.9 0l1.41-1.41a9 9 0 00-12.72 0l1.41 1.41zm-3.54-3.54a12 12 0 0116.98 0l1.41-1.41a14 14 0 00-19.8 0l1.41 1.41z"/></svg>
+                <span class="inline-flex items-center"><span class="px-1.5 py-[1px] rounded-[5px] bg-[#facc15] text-slate-950 text-[10px] font-extrabold leading-tight tracking-tight">95</span><span class="w-[2px] h-1.5 bg-white/60 rounded-r ml-[1px]"></span></span>
             </div>
         </div>
     `;
 };
 
-/** สร้าง HTML แถบเบราว์เซอร์ (Safari บน iOS / Chrome บน Android) */
+/** สร้าง HTML แถบเบราว์เซอร์ (Safari iOS แบบ Floating Pill เหมือนจริง 100% และ Chrome บน Android) */
 const renderBrowserBars = (vid, os, meta) => {
-    const androidEl = document.getElementById(`android-browser-bar-${vid}`);
-    const iosEl = document.getElementById(`ios-browser-bar-${vid}`);
-    if (!androidEl || !iosEl) return;
+    const topEl = document.getElementById(`android-browser-bar-${vid}`);
+    const bottomEl = document.getElementById(`ios-browser-bar-${vid}`);
+    if (!topEl || !bottomEl) return;
 
     const currentView = state.views[vid];
     const showBrowser = currentView && currentView.screenMode === 'browser' && os !== 'desktop';
 
     if (!showBrowser) {
-        androidEl.classList.add('hidden');
-        iosEl.classList.add('hidden');
+        topEl.classList.add('hidden');
+        bottomEl.classList.add('hidden');
         return;
     }
 
     if (os === 'android') {
-        iosEl.classList.add('hidden');
-        androidEl.classList.remove('hidden');
-        androidEl.innerHTML = `
-            <div class="bg-[#1e2430] border-b border-gray-700/80 px-2.5 py-2 flex items-center gap-2 text-gray-200 select-none">
+        bottomEl.classList.add('hidden');
+        topEl.classList.remove('hidden');
+        topEl.innerHTML = `
+            <div class="bg-[#1b1f27] border-b border-gray-700/80 px-2.5 py-2 flex items-center gap-2 text-gray-200 select-none">
                 <button type="button" data-action="go-home" class="p-1 rounded-full hover:bg-white/10 text-gray-300" title="กลับหน้าจอโฮม">
                     <svg width="15" height="15" fill="currentColor" viewBox="0 0 256 256"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68Z"/></svg>
                 </button>
-                <div class="flex-1 bg-[#0f172a] border border-gray-700/70 rounded-full px-3 py-1 flex items-center gap-1.5 min-w-0">
+                <button type="button" data-action="focus-url" class="flex-1 bg-[#2b303c] hover:bg-[#323846] rounded-full px-3 py-1.5 flex items-center gap-1.5 min-w-0 text-left transition-colors" title="คลิกเพื่อแก้ URL เว็บที่แถบด้านบน">
                     <span class="text-emerald-400 text-[10px]">🔒</span>
-                    <span class="text-[11px] text-gray-200 truncate font-mono">${escapeHtml(meta.domain)}</span>
-                </div>
+                    <span class="text-[12px] text-gray-100 truncate font-medium">${escapeHtml(meta.domain)}</span>
+                </button>
                 <button type="button" data-action="install-demo" class="px-2 py-1 rounded-full bg-emerald-600/90 hover:bg-emerald-500 text-white text-[10px] font-semibold flex items-center gap-1 shadow-sm animate-pulse shrink-0" title="กดเพื่อสาธิตติดตั้งแอปลง Android">
                     <span>📲</span><span>ติดตั้ง</span>
                 </button>
-                <span class="w-5 h-5 rounded border border-gray-400 text-[10px] font-bold flex items-center justify-center text-gray-300 shrink-0">1</span>
-                <button type="button" data-action="install-demo" class="p-1 rounded-full hover:bg-white/10 text-gray-200 font-bold text-sm leading-none shrink-0" title="เมนู Chrome (⋮)">⋮</button>
+                <span class="w-5 h-5 rounded-md border-[1.5px] border-gray-300 text-[10px] font-bold flex items-center justify-center text-gray-200 shrink-0">1</span>
+                <button type="button" data-action="install-demo" class="p-1 rounded-full hover:bg-white/10 text-gray-100 font-bold text-sm leading-none shrink-0" title="เมนู Chrome (⋮)">⋮</button>
             </div>
         `;
     } else {
-        androidEl.classList.add('hidden');
-        iosEl.classList.remove('hidden');
-        iosEl.innerHTML = `
-            <div class="bg-[#181c24]/95 backdrop-blur-md border-t border-gray-700/80 px-3 pt-2 pb-1.5 flex flex-col gap-2 text-gray-200 select-none">
-                <div class="bg-[#0b0f19] border border-gray-700/70 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
-                    <span class="text-[10px] text-gray-400 font-serif">AA</span>
-                    <div class="flex items-center gap-1 min-w-0">
-                        <span class="text-gray-400 text-[10px]">🔒</span>
-                        <span class="text-[11px] text-gray-100 truncate font-medium">${escapeHtml(meta.domain)}</span>
-                    </div>
-                    <button type="button" data-action="reload-view" class="text-gray-400 hover:text-white text-xs" title="โหลดซ้ำ">↻</button>
-                </div>
-                <div class="flex items-center justify-around text-blue-400 pb-0.5">
-                    <span class="text-base opacity-40">‹</span>
-                    <span class="text-base opacity-40">›</span>
-                    <button type="button" data-action="install-demo" class="px-3 py-1 rounded-lg bg-blue-600/25 border border-blue-400/60 text-blue-300 hover:bg-blue-600/40 flex items-center gap-1 text-[11px] font-semibold animate-pulse" title="กดปุ่มแชร์ Safari เพื่อเพิ่มไปยังหน้าจอโฮม">
-                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 14v5a1 1 0 001 1h14a1 1 0 001-1v-5"/></svg>
-                        <span>แชร์ / เพิ่มหน้าโฮม</span>
+        // iOS Safari Dark Floating Glass UI (เหมือนรูป iPhone จริง 100%)
+        topEl.classList.remove('hidden');
+        bottomEl.classList.remove('hidden');
+        topEl.innerHTML = `
+            <div class="bg-[#121417] px-3 pt-1 pb-2 select-none">
+                <div class="bg-[#2c2c2e] border border-white/10 rounded-full px-3.5 py-2 flex items-center justify-between gap-2 shadow-inner">
+                    <button type="button" data-action="install-demo" class="text-gray-200 hover:text-white p-0.5" title="เมนูหน้าเว็บ">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h16"/></svg>
                     </button>
-                    <span class="text-xs opacity-75">📖</span>
-                    <span class="text-xs opacity-75">❐</span>
+                    <button type="button" data-action="focus-url" class="flex-1 text-center text-[13px] font-semibold text-white truncate px-2 hover:text-blue-300 transition-colors" title="คลิกเพื่อเปลี่ยน URL เว็บไซต์">
+                        ${escapeHtml(meta.domain)}
+                    </button>
+                    <button type="button" data-action="reload-view" class="text-gray-200 hover:text-white p-0.5" title="โหลดซ้ำ">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                    </button>
+                </div>
+            </div>
+        `;
+        bottomEl.innerHTML = `
+            <div class="bg-[#121417]/95 backdrop-blur-xl px-4 pt-1.5 pb-1 select-none">
+                <div class="bg-[#2c2c2e]/95 border border-white/10 rounded-full px-5 py-2 flex items-center justify-between text-white shadow-xl">
+                    <span class="opacity-35 text-lg leading-none">‹</span>
+                    <span class="opacity-35 text-lg leading-none">›</span>
+                    <button type="button" data-action="install-demo" class="relative p-1.5 -my-1 rounded-full bg-blue-500/20 text-blue-300 hover:bg-blue-500/35 hover:text-white transition-all ring-1 ring-blue-400/50 animate-pulse" title="กดแชร์ (⎙) เพื่อสาธิตวิธีเพิ่มไปยังหน้าจอโฮม">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15V3m0 0l-4 4m4-4l4 4"/><path d="M4 13v6a2 2 0 002 2h12a2 2 0 002-2v-6"/></svg>
+                    </button>
+                    <button type="button" data-action="go-home" class="text-gray-200 hover:text-white p-0.5" title="ที่คั่นหน้า / หน้าจอโฮม">
+                        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v14a2 2 0 00-2-2H4a2 2 0 00-2 2V6z"/><path d="M22 6a2 2 0 00-2-2h-6a2 2 0 00-2 2v14a2 2 0 012-2h6a2 2 0 012 2V6z"/></svg>
+                    </button>
+                    <span class="text-gray-200 opacity-85 p-0.5">
+                        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2h-2"/></svg>
+                    </span>
                 </div>
             </div>
         `;
@@ -484,14 +498,14 @@ const renderBottomNav = (vid, os) => {
             <button type="button" data-action="switch-app" class="px-3 py-1 hover:text-white transition-colors text-xs" title="สลับเป็นโหมดแอป">▢</button>
         `;
     } else {
-        navEl.className = 'os-bottom-nav bg-[#0b0f19] h-5';
+        navEl.className = 'os-bottom-nav bg-[#121417] h-5';
         navEl.innerHTML = `
-            <button type="button" data-action="go-home" class="w-28 h-1 rounded-full bg-white/70 hover:bg-white transition-colors" title="แตะเพื่อกลับหน้าจอโฮม iPhone"></button>
+            <button type="button" data-action="go-home" class="w-32 h-1 rounded-full bg-white/85 hover:bg-white transition-colors" title="แตะเพื่อกลับหน้าจอโฮม iPhone"></button>
         `;
     }
 };
 
-/** สร้าง HTML หน้าจอโฮมจำลองของ iOS หรือ Android พร้อมไอคอนเว็บแอปของเรา */
+/** สร้าง HTML หน้าจอโฮมจำลองของ iOS หรือ Android ให้เหมือนจริง 100% */
 const renderHomeScreen = (vid, os, meta, justInstalled = false) => {
     const homeEl = document.getElementById(`homescreen-${vid}`);
     if (!homeEl) return;
@@ -505,90 +519,151 @@ const renderHomeScreen = (vid, os, meta, justInstalled = false) => {
     homeEl.className = `os-homescreen ${os === 'android' ? 'os-homescreen-android' : 'os-homescreen-ios'}`;
 
     const bounceClass = justInstalled ? 'animate-app-in' : '';
-    const iconRadius = os === 'android' ? 'rounded-full' : 'rounded-2xl';
+    const iconRadius = os === 'android' ? 'rounded-full' : 'rounded-[14px]';
     const timeStr = getCurrentTimeStr();
+    const today = new Date();
+    const dayNum = today.getDate();
+    const weekdayTh = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'][today.getDay()];
 
-    const fillerApps = os === 'android'
-        ? [
-            { icon: '📞', name: 'โทรศัพท์', bg: 'from-emerald-500 to-green-600' },
-            { icon: '💬', name: 'ข้อความ', bg: 'from-sky-500 to-blue-600' },
-            { icon: '📷', name: 'กล้อง', bg: 'from-slate-600 to-slate-800' },
-            { icon: '🖼️', name: 'แกลเลอรี', bg: 'from-pink-500 to-rose-600' },
-            { icon: '🗓️', name: 'ปฏิทิน', bg: 'from-indigo-500 to-blue-600' },
-            { icon: '⚙️', name: 'ตั้งค่า', bg: 'from-gray-600 to-gray-700' },
-            { icon: '🌐', name: 'Chrome', bg: 'from-amber-400 to-red-500' }
-        ]
-        : [
-            { icon: '📅', name: 'ปฏิทิน', bg: 'from-rose-500 to-red-600' },
-            { icon: '🖼️', name: 'รูปภาพ', bg: 'from-amber-400 to-pink-500' },
-            { icon: '📷', name: 'กล้อง', bg: 'from-slate-600 to-slate-800' },
-            { icon: '📝', name: 'โน้ต', bg: 'from-yellow-400 to-amber-500' },
-            { icon: '🗺️', name: 'แผนที่', bg: 'from-emerald-500 to-teal-600' },
-            { icon: '⚙️', name: 'การตั้งค่า', bg: 'from-slate-500 to-gray-700' },
-            { icon: '🧭', name: 'Safari', bg: 'from-sky-400 to-blue-600' }
+    if (os === 'android') {
+        const androidApps = [
+            { svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>', name: 'โทรศัพท์', bg: 'from-emerald-500 to-green-600' },
+            { svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>', name: 'ข้อความ', bg: 'from-sky-500 to-blue-600' },
+            { svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="13" r="3.5"/><path d="M9 3L7.17 5H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.17L15 3H9z" fill="none" stroke="white" stroke-width="1.8"/></svg>', name: 'กล้องถ่ายรูป', bg: 'from-slate-600 to-slate-800' },
+            { svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M21 19V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>', name: 'แกลเลอรี', bg: 'from-rose-500 to-pink-600' },
+            { svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><rect x="3" y="4" width="18" height="17" rx="2" fill="none" stroke="white" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>', name: 'ปฏิทิน', bg: 'from-indigo-500 to-blue-600' },
+            { svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>', name: 'การตั้งค่า', bg: 'from-slate-500 to-gray-700' },
+            { svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="9" fill="none" stroke="white" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg>', name: 'Chrome', bg: 'from-amber-400 to-red-500' }
         ];
-
-    const fillerTilesHtml = fillerApps.map((app) => `
-        <div class="flex flex-col items-center gap-1 opacity-80">
-            <div class="w-12 h-12 ${iconRadius} bg-gradient-to-br ${app.bg} flex items-center justify-center text-xl shadow-md">${app.icon}</div>
-            <span class="text-[10px] text-white/85 truncate max-w-[60px] drop-shadow">${app.name}</span>
-        </div>
-    `).join('');
-
-    const topWidgetHtml = os === 'android'
-        ? `
-            <div class="space-y-3">
+        homeEl.innerHTML = `
+            <div class="space-y-4">
                 <div class="flex items-center justify-between px-1 text-white">
                     <div>
                         <div class="text-3xl font-light tracking-tight js-live-clock">${timeStr}</div>
-                        <div class="text-[11px] text-white/75">Android PWA Launcher</div>
+                        <div class="text-[11px] text-white/80">วัน${weekdayTh}ที่ ${dayNum} • ☀️ 29°C</div>
                     </div>
-                    <div class="text-right text-xs bg-white/15 backdrop-blur-md px-2.5 py-1 rounded-xl">☀️ 29°C</div>
+                    <button type="button" data-action="install-demo" class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-medium text-white backdrop-blur-md">📲 วิธีลงแอป</button>
                 </div>
-                <div class="bg-white/20 backdrop-blur-md rounded-full px-3.5 py-2 flex items-center justify-between text-white/90 text-xs border border-white/20">
-                    <span class="flex items-center gap-2 font-medium"><span class="font-bold text-emerald-300">G</span> ค้นหาหรือพิมพ์ URL...</span>
-                    <span>🎙️</span>
+                <div class="bg-white/20 backdrop-blur-md rounded-full px-3.5 py-2 flex items-center justify-between text-white text-xs border border-white/20">
+                    <span class="flex items-center gap-2 font-medium"><span class="font-bold text-emerald-300">G</span> ค้นหา Google</span>
+                    <span class="opacity-80">🎙️</span>
+                </div>
+                <div class="grid grid-cols-4 gap-y-4 gap-x-2 pt-2">
+                    <button type="button" data-action="launch-app" class="os-app-tile relative ${bounceClass}" title="แตะเพื่อเปิด ${escapeHtml(meta.name)} แบบเต็มจอ (Standalone PWA)">
+                        ${renderAppIconMarkup(meta, 'w-12 h-12', `${iconRadius} os-target-app-glow`)}
+                        <span class="text-[10px] font-semibold text-white truncate max-w-[66px] drop-shadow">${escapeHtml(meta.name)}</span>
+                    </button>
+                    ${androidApps.map((app) => `
+                        <div class="flex flex-col items-center gap-1 opacity-90">
+                            <div class="w-12 h-12 ${iconRadius} bg-gradient-to-br ${app.bg} flex items-center justify-center shadow-md">${app.svg}</div>
+                            <span class="text-[10px] text-white/90 truncate max-w-[62px] drop-shadow">${app.name}</span>
+                        </div>
+                    `).join('')}
                 </div>
             </div>
-        `
-        : `
-            <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-3 flex items-center justify-between text-white shadow-lg">
-                <div>
-                    <div class="text-[10px] uppercase tracking-wider text-blue-200 font-semibold">iOS Home Screen</div>
-                    <div class="text-2xl font-semibold tracking-tight js-live-clock">${timeStr}</div>
+            <div class="space-y-2.5">
+                <div class="text-center">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[10px] text-emerald-200">
+                        👆 แตะไอคอน <b>${escapeHtml(meta.name)}</b> เพื่อเปิดแอป
+                    </span>
                 </div>
-                <button type="button" data-action="install-demo" class="px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] font-medium flex items-center gap-1 transition-colors">
-                    <span>📲</span><span>ดูวิธีติดตั้ง</span>
-                </button>
+                <div class="bg-white/15 backdrop-blur-xl border border-white/15 rounded-3xl px-4 py-2.5 flex items-center justify-around">
+                    <div class="w-10 h-10 ${iconRadius} bg-emerald-500 flex items-center justify-center text-white shadow"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg></div>
+                    <button type="button" data-action="switch-browser" class="w-10 h-10 ${iconRadius} bg-gradient-to-br from-amber-400 to-red-500 flex items-center justify-center text-white shadow hover:scale-105 transition-transform" title="เปิด Chrome"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9" fill="none" stroke="white" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg></button>
+                    <button type="button" data-action="launch-app" class="hover:scale-105 transition-transform" title="เปิดเว็บแอป">${renderAppIconMarkup(meta, 'w-10 h-10', iconRadius)}</button>
+                    <button type="button" data-action="install-demo" class="w-10 h-10 ${iconRadius} bg-indigo-600 flex items-center justify-center text-white shadow hover:scale-105 transition-transform" title="สาธิตวิธีติดตั้ง"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></button>
+                </div>
             </div>
         `;
+        bindAppIconFallbacks(homeEl);
+        return;
+    }
+
+    // Apple iPhone iOS Home Screen (เหมือนไอโฟนจริง 100%)
+    const iosSystemIcons = [
+        {
+            name: 'ปฏิทิน',
+            html: `<div class="w-13 h-13 w-[54px] h-[54px] ${iconRadius} bg-white flex flex-col items-center justify-center shadow-lg"><span class="text-[9px] font-bold text-red-500 uppercase leading-none">${weekdayTh.slice(0, 3)}</span><span class="text-[22px] font-light text-slate-900 leading-tight">${dayNum}</span></div>`
+        },
+        {
+            name: 'รูปภาพ',
+            html: `<div class="w-[54px] h-[54px] ${iconRadius} bg-white flex items-center justify-center shadow-lg"><svg width="34" height="34" viewBox="0 0 40 40"><ellipse cx="20" cy="10" rx="5" ry="8" fill="#fb7185" opacity="0.85"/><ellipse cx="20" cy="30" rx="5" ry="8" fill="#60a5fa" opacity="0.85"/><ellipse cx="10" cy="20" rx="8" ry="5" fill="#fbbf24" opacity="0.85"/><ellipse cx="30" cy="20" rx="8" ry="5" fill="#34d399" opacity="0.85"/><ellipse cx="13" cy="13" rx="5" ry="7" transform="rotate(-45 13 13)" fill="#f472b6" opacity="0.8"/><ellipse cx="27" cy="27" rx="5" ry="7" transform="rotate(-45 27 27)" fill="#818cf8" opacity="0.8"/></svg></div>`
+        },
+        {
+            name: 'กล้อง',
+            html: `<div class="w-[54px] h-[54px] ${iconRadius} bg-gradient-to-b from-slate-300 to-slate-400 flex items-center justify-center shadow-lg"><svg width="30" height="30" viewBox="0 0 24 24" fill="#1e293b"><path d="M9 4L7.5 6H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-3.5L15 4H9z"/><circle cx="12" cy="13" r="3.5" fill="#475569" stroke="#e2e8f0" stroke-width="1"/></svg></div>`
+        },
+        {
+            name: 'โน้ต',
+            html: `<div class="w-[54px] h-[54px] ${iconRadius} bg-white overflow-hidden flex flex-col shadow-lg"><div class="h-3.5 bg-gradient-to-r from-amber-400 to-yellow-400 w-full"></div><div class="flex-1 flex flex-col justify-evenly px-2 py-1"><div class="h-[1.5px] bg-slate-200 w-full"></div><div class="h-[1.5px] bg-slate-200 w-full"></div><div class="h-[1.5px] bg-slate-200 w-3/4"></div></div></div>`
+        },
+        {
+            name: 'นาฬิกา',
+            html: `<div class="w-[54px] h-[54px] ${iconRadius} bg-[#1c1c1e] flex items-center justify-center shadow-lg"><div class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative"><div class="w-0.5 h-3.5 bg-slate-900 rounded-full origin-bottom -translate-y-1.5 rotate-45"></div><div class="w-1.5 h-1.5 rounded-full bg-amber-500"></div></div></div>`
+        },
+        {
+            name: 'การตั้งค่า',
+            html: `<div class="w-[54px] h-[54px] ${iconRadius} bg-gradient-to-b from-slate-400 to-slate-600 flex items-center justify-center shadow-lg text-white"><svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>`
+        },
+        {
+            name: 'App Store',
+            html: `<div class="w-[54px] h-[54px] ${iconRadius} bg-gradient-to-b from-sky-400 to-blue-600 flex items-center justify-center shadow-lg text-white font-bold text-2xl">A</div>`
+        }
+    ];
 
     homeEl.innerHTML = `
-        <div class="space-y-4">
-            ${topWidgetHtml}
-            <div class="grid grid-cols-4 gap-y-4 gap-x-2 pt-1">
-                <!-- ไอคอนเว็บแอปของเรา (แตะเพื่อเปิดใช้งานแบบแอปเต็มจอ) -->
+        <div class="space-y-4 pt-1">
+            <!-- iOS Weather + Clock Widgets (แบบไอโฟนแท้) -->
+            <div class="grid grid-cols-2 gap-3 px-1">
+                <div class="bg-gradient-to-br from-sky-500/35 to-blue-800/45 backdrop-blur-xl border border-white/15 rounded-[22px] p-3 text-white shadow-lg">
+                    <div class="text-[11px] font-medium text-sky-100">กรุงเทพมหานคร</div>
+                    <div class="text-3xl font-light leading-tight">29°</div>
+                    <div class="text-[10px] text-sky-100/80 mt-1">☀️ ท้องฟ้าแจ่มใส</div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-xl border border-white/15 rounded-[22px] p-3 text-white shadow-lg flex flex-col justify-between">
+                    <div class="text-[11px] font-semibold text-rose-300 uppercase">วัน${weekdayTh}</div>
+                    <div class="text-3xl font-light leading-none">${dayNum}</div>
+                    <button type="button" data-action="install-demo" class="text-[10px] text-left text-blue-200 hover:text-white font-medium mt-1">📲 ดูวิธีลงแอป ➔</button>
+                </div>
+            </div>
+
+            <!-- iOS 4-Column App Grid -->
+            <div class="grid grid-cols-4 gap-y-4 gap-x-2 px-1">
+                <!-- แอปที่เราแชร์ลงเครื่อง (แตะเพื่อเปิดแบบ Standalone) -->
                 <button type="button" data-action="launch-app" class="os-app-tile relative ${bounceClass}" title="แตะเพื่อเปิด ${escapeHtml(meta.name)} แบบเต็มจอ (Standalone PWA)">
-                    <span class="absolute -top-2 -right-1 z-10 px-1.5 py-0.5 rounded-full bg-sky-500 text-white text-[9px] font-bold shadow">เปิด</span>
-                    ${renderAppIconMarkup(meta, 'w-12 h-12', `${iconRadius} os-target-app-glow`)}
-                    <span class="text-[10px] font-semibold text-white truncate max-w-[68px] drop-shadow">${escapeHtml(meta.name)}</span>
+                    ${renderAppIconMarkup(meta, 'w-[54px] h-[54px]', `${iconRadius} os-target-app-glow`)}
+                    <span class="text-[11px] font-medium text-white truncate max-w-[70px] drop-shadow">${escapeHtml(meta.name)}</span>
                 </button>
-                ${fillerTilesHtml}
+                ${iosSystemIcons.map((app) => `
+                    <div class="flex flex-col items-center gap-1">
+                        ${app.html}
+                        <span class="text-[11px] font-normal text-white/95 truncate max-w-[66px] drop-shadow">${app.name}</span>
+                    </div>
+                `).join('')}
             </div>
         </div>
 
-        <div class="space-y-2.5">
-            <div class="text-center">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[10px] text-sky-200">
-                    👆 แตะที่ไอคอน <b>${escapeHtml(meta.name)}</b> เพื่อเปิดเหมือนแอปจริง
-                </span>
+        <div class="space-y-3">
+            <!-- iOS Search Pill -->
+            <div class="flex justify-center">
+                <button type="button" data-action="focus-url" class="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] text-white/90 flex items-center gap-1.5 border border-white/10 hover:bg-white/30 transition-colors">
+                    <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                    <span>ค้นหา</span>
+                </button>
             </div>
-            <!-- Bottom Dock -->
-            <div class="bg-white/20 backdrop-blur-xl border border-white/20 rounded-3xl px-4 py-2.5 flex items-center justify-around">
-                <div class="w-10 h-10 ${iconRadius} bg-emerald-500 flex items-center justify-center text-lg shadow">📞</div>
-                <button type="button" data-action="switch-browser" class="w-10 h-10 ${iconRadius} bg-sky-500 flex items-center justify-center text-lg shadow hover:scale-105 transition-transform" title="เปิดในโหมดเบราว์เซอร์">🌐</button>
-                <button type="button" data-action="launch-app" class="hover:scale-105 transition-transform" title="เปิดเว็บแอป">${renderAppIconMarkup(meta, 'w-10 h-10', iconRadius)}</button>
-                <button type="button" data-action="install-demo" class="w-10 h-10 ${iconRadius} bg-indigo-600 flex items-center justify-center text-lg shadow hover:scale-105 transition-transform" title="สาธิตขั้นตอนเพิ่มลงหน้าจอโฮม">📲</button>
+
+            <!-- iOS Frosted Glass Dock -->
+            <div class="bg-white/20 backdrop-blur-2xl border border-white/15 rounded-[26px] px-3 py-2.5 flex items-center justify-around shadow-xl">
+                <div class="w-[50px] h-[50px] ${iconRadius} bg-gradient-to-b from-green-400 to-emerald-600 flex items-center justify-center text-white shadow-md">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+                </div>
+                <button type="button" data-action="switch-browser" class="w-[50px] h-[50px] ${iconRadius} bg-white flex items-center justify-center shadow-md hover:scale-105 transition-transform" title="เปิด Safari">
+                    <svg width="32" height="32" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#0ea5e9"/><polygon points="15,9 13,13 9,15 11,11" fill="white"/></svg>
+                </button>
+                <div class="w-[50px] h-[50px] ${iconRadius} bg-gradient-to-b from-emerald-400 to-green-600 flex items-center justify-center text-white shadow-md">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4a2 2 0 00-2 2v16l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>
+                </div>
+                <button type="button" data-action="launch-app" class="hover:scale-105 transition-transform" title="แตะเพื่อเปิดแอป">${renderAppIconMarkup(meta, 'w-[50px] h-[50px]', iconRadius)}</button>
             </div>
         </div>
     `;
@@ -596,7 +671,7 @@ const renderHomeScreen = (vid, os, meta, justInstalled = false) => {
     bindAppIconFallbacks(homeEl);
 };
 
-/** เปิดหน้าจอจำลองขั้นตอนการกด "เพิ่มไปยังหน้าจอโฮม" (Share Sheet iOS / Install Dialog Android) */
+/** เปิดหน้าจอจำลองขั้นตอนการกด "เพิ่มไปยังหน้าจอโฮม" (จำลองหน้า Share Sheet iPhone จริง 3 ขั้นตอน + Android Chrome) */
 const openInstallWalkthrough = (vid, step = 1) => {
     const currentView = state.views[vid];
     if (!currentView) return;
@@ -612,60 +687,118 @@ const openInstallWalkthrough = (vid, step = 1) => {
 
     if (os === 'ios') {
         if (step === 1) {
+            // ขั้นที่ 1: เหมือนรูป iPhone Share Sheet (มีตัวเลือก > รายชื่อ LINE, AirDrop, ข้อความ, LINE, โน้ต, คัดลอก, ดูเพิ่มเติม)
             overlay.innerHTML = `
-                <div class="absolute inset-0 bg-black/55 backdrop-blur-[2px] flex flex-col justify-end">
-                    <div class="animate-sheet-up bg-[#1c1c1e] text-white rounded-t-3xl border-t border-white/15 p-4 space-y-3 shadow-2xl">
-                        <div class="flex items-center justify-between pb-2 border-b border-white/10">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                ${renderAppIconMarkup(meta, 'w-10 h-10', 'rounded-xl')}
-                                <div class="min-w-0">
-                                    <div class="text-xs font-semibold truncate">${escapeHtml(meta.name)}</div>
-                                    <div class="text-[10px] text-gray-400 truncate">${escapeHtml(meta.domain)}</div>
+                <div class="absolute inset-0 bg-black/50 backdrop-blur-[3px] flex flex-col justify-end">
+                    <div class="animate-sheet-up bg-[#232325]/95 backdrop-blur-2xl text-white rounded-t-[28px] border-t border-white/15 px-4 pt-3 pb-4 space-y-3.5 shadow-2xl">
+                        <!-- Header: App Icon + Name + Domain + ตัวเลือก > + Close X -->
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                ${renderAppIconMarkup(meta, 'w-12 h-12', 'rounded-xl')}
+                                <div class="min-w-0 space-y-1">
+                                    <div class="text-sm font-bold text-white truncate">${escapeHtml(meta.name)}</div>
+                                    <div class="text-[11px] text-gray-300 truncate">${escapeHtml(meta.domain)}</div>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-medium text-white">ตัวเลือก ›</span>
                                 </div>
                             </div>
-                            <button type="button" data-action="close-install" class="w-7 h-7 rounded-full bg-white/10 text-gray-300 hover:text-white flex items-center justify-center text-xs">✕</button>
+                            <button type="button" data-action="close-install" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-sm shrink-0">✕</button>
                         </div>
 
-                        <div class="text-[11px] text-blue-300 font-medium flex items-center gap-1.5">
-                            <span class="px-1.5 py-0.5 rounded bg-blue-500/20 border border-blue-400/40">ขั้นที่ 1/2</span>
-                            <span>จำลองแถบแชร์ iPhone (Safari Share Sheet)</span>
+                        <!-- Contacts Row with LINE badges -->
+                        <div class="grid grid-cols-4 gap-2 pt-1 text-center text-[10px] text-gray-200">
+                            ${[
+                                { label: 'ฝ่ายบริหาร', bg: 'bg-rose-400', init: 'ภ' },
+                                { label: 'รอง ผอ.', bg: 'bg-sky-400', init: 'ส' },
+                                { label: 'กลุ่มงานพัสดุ', bg: 'bg-emerald-400', init: 'พ' },
+                                { label: 'ผู้ประสาน', bg: 'bg-amber-400', init: 'ป' }
+                            ].map((c) => `
+                                <div class="flex flex-col items-center gap-1">
+                                    <div class="relative w-11 h-11 rounded-full ${c.bg} text-slate-900 font-bold flex items-center justify-center text-sm shadow">
+                                        ${c.init}
+                                        <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#06c755] text-white text-[7px] font-extrabold flex items-center justify-center border border-[#232325]">L</span>
+                                    </div>
+                                    <span class="truncate max-w-[68px]">${c.label}</span>
+                                </div>
+                            `).join('')}
                         </div>
 
-                        <div class="grid grid-cols-4 gap-2 py-1 text-center text-[10px] text-gray-300">
-                            <div class="flex flex-col items-center gap-1 opacity-60"><div class="w-11 h-11 rounded-2xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-lg">📡</div><span>AirDrop</span></div>
-                            <div class="flex flex-col items-center gap-1 opacity-60"><div class="w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">💬</div><span>ข้อความ</span></div>
-                            <div class="flex flex-col items-center gap-1 opacity-60"><div class="w-11 h-11 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg">✉️</div><span>เมล</span></div>
-                            <div class="flex flex-col items-center gap-1 opacity-60"><div class="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg">📝</div><span>โน้ต</span></div>
+                        <!-- Apps Strip -->
+                        <div class="grid grid-cols-4 gap-2 text-center text-[10px] text-gray-200 border-t border-white/10 pt-3">
+                            <div class="flex flex-col items-center gap-1"><div class="w-11 h-11 rounded-xl bg-gradient-to-b from-sky-400 to-blue-600 flex items-center justify-center text-lg shadow">📡</div><span>AirDrop</span></div>
+                            <div class="flex flex-col items-center gap-1"><div class="w-11 h-11 rounded-xl bg-gradient-to-b from-emerald-400 to-green-600 flex items-center justify-center text-lg shadow">💬</div><span>ข้อความ</span></div>
+                            <div class="flex flex-col items-center gap-1"><div class="w-11 h-11 rounded-xl bg-[#06c755] flex items-center justify-center font-extrabold text-xs shadow">LINE</div><span>LINE</span></div>
+                            <div class="flex flex-col items-center gap-1"><div class="w-11 h-11 rounded-xl bg-white overflow-hidden flex flex-col shadow"><div class="h-2.5 bg-amber-400 w-full"></div></div><span>โน้ต</span></div>
                         </div>
 
-                        <div class="bg-[#2c2c2e] rounded-2xl divide-y divide-white/10 overflow-hidden text-xs">
-                            <div class="px-3.5 py-2.5 flex items-center justify-between opacity-50">
-                                <span>คัดลอกลิงก์</span><span>❐</span>
-                            </div>
-                            <button type="button" data-action="install-step-2" class="w-full px-3.5 py-3 flex items-center justify-between bg-blue-600/25 hover:bg-blue-600/40 text-blue-200 font-semibold transition-colors">
-                                <span class="flex items-center gap-2"><span>➕</span><span>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</span></span>
-                                <span class="px-2 py-0.5 rounded-full bg-blue-500 text-white text-[10px] animate-pulse">กดตรงนี้</span>
+                        <!-- Bottom 4 Circular Quick Actions (กด "ดูเพิ่มเติม" เพื่อเลื่อนไปหา เพิ่มไปยังหน้าจอโฮม) -->
+                        <div class="grid grid-cols-4 gap-2 text-center text-[10px] text-gray-200 border-t border-white/10 pt-3">
+                            <div class="flex flex-col items-center gap-1 opacity-75"><div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center text-base">❐</div><span>คัดลอก</span></div>
+                            <div class="flex flex-col items-center gap-1 opacity-75"><div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center text-base">🔖</div><span>ที่คั่นหน้า</span></div>
+                            <div class="flex flex-col items-center gap-1 opacity-75"><div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center text-base">👓</div><span>รายการอ่าน</span></div>
+                            <button type="button" data-action="install-step-2" class="flex flex-col items-center gap-1 group">
+                                <div class="w-11 h-11 rounded-full bg-blue-500/35 ring-2 ring-blue-400 text-white flex items-center justify-center text-base animate-pulse group-hover:bg-blue-500">⌄</div>
+                                <span class="text-blue-300 font-semibold">ดูเพิ่มเติม</span>
                             </button>
-                            <div class="px-3.5 py-2.5 flex items-center justify-between opacity-50">
-                                <span>เพิ่มที่คั่นหน้า</span><span>📖</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (step === 2) {
+            // ขั้นที่ 2: เหมือนรูป iPhone Share Sheet ตอนเลื่อนลง (มีรายการ "เพิ่มไปยังหน้าจอโฮม")
+            overlay.innerHTML = `
+                <div class="absolute inset-0 bg-black/55 backdrop-blur-[3px] flex flex-col justify-end">
+                    <div class="animate-sheet-up bg-[#1c1c1e]/95 backdrop-blur-2xl text-white rounded-t-[28px] border-t border-white/15 px-4 pt-3 pb-4 space-y-2.5 shadow-2xl max-h-[92%] overflow-y-auto">
+                        <!-- Header -->
+                        <div class="flex items-start justify-between gap-2 pb-1">
+                            <div class="flex items-center gap-3 min-w-0">
+                                ${renderAppIconMarkup(meta, 'w-11 h-11', 'rounded-xl')}
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold text-white truncate">${escapeHtml(meta.name)}</div>
+                                    <div class="text-[11px] text-gray-300 truncate">${escapeHtml(meta.domain)}</div>
+                                </div>
                             </div>
+                            <button type="button" data-action="close-install" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-sm shrink-0">✕</button>
+                        </div>
+
+                        <!-- Dimmed top icons -->
+                        <div class="grid grid-cols-4 gap-2 text-center text-[10px] text-gray-400 pb-1">
+                            <div>คัดลอก</div><div>ที่คั่นหน้า</div><div>รายการอ่าน</div>
+                            <button type="button" data-action="install-demo" class="text-gray-300 hover:text-white">ดูน้อยลง ⌃</button>
+                        </div>
+
+                        <!-- Grouped Card 1 (เหมือน iPhone 100%) -->
+                        <div class="bg-[#2c2c2e] rounded-2xl divide-y divide-white/10 overflow-hidden text-[12px]">
+                            <div class="px-3.5 py-2.5 flex items-center gap-3 opacity-80"><span>📖</span><span>เพิ่มที่คั่นหน้าไปยัง...</span></div>
+                            <div class="px-3.5 py-2.5 flex items-center gap-3 opacity-80"><span>☆</span><span>เพิ่มไปยังรายการโปรด</span></div>
+                            <div class="px-3.5 py-2.5 flex items-center gap-3 opacity-80"><span>📝</span><span>เพิ่มไปยังโน้ตด่วน</span></div>
+                            <div class="px-3.5 py-2.5 flex items-center gap-3 opacity-80"><span>🔍</span><span>ค้นหาในหน้า</span></div>
+                            <button type="button" data-action="install-step-3" class="w-full px-3.5 py-3 flex items-center justify-between bg-blue-600/30 hover:bg-blue-600/45 text-white font-semibold transition-colors">
+                                <span class="flex items-center gap-3">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+                                    <span>เพิ่มไปยังหน้าจอโฮม</span>
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full bg-blue-500 text-white text-[10px] animate-pulse">แตะตรงนี้</span>
+                            </button>
+                        </div>
+
+                        <!-- Grouped Card 2 -->
+                        <div class="bg-[#2c2c2e] rounded-2xl divide-y divide-white/10 overflow-hidden text-[12px] opacity-85">
+                            <div class="px-3.5 py-2.5 flex items-center gap-3"><span>Ⓐ</span><span>ทำเครื่องหมาย</span></div>
+                            <div class="px-3.5 py-2.5 flex items-center gap-3"><span>🖨️</span><span>พิมพ์</span></div>
+                            <div class="px-3.5 py-2.5 flex items-center gap-3"><span>◉</span><span>เปิดใน Chrome</span></div>
                         </div>
                     </div>
                 </div>
             `;
         } else {
+            // ขั้นที่ 3: หน้าจอยืนยัน "เพิ่มไปยังหน้าจอโฮม"
             overlay.innerHTML = `
-                <div class="absolute inset-0 bg-black/60 backdrop-blur-[2px] flex flex-col justify-end">
-                    <div class="animate-sheet-up bg-[#1c1c1e] text-white rounded-t-3xl border-t border-white/15 p-4 space-y-4 shadow-2xl">
+                <div class="absolute inset-0 bg-black/60 backdrop-blur-[3px] flex flex-col justify-end">
+                    <div class="animate-sheet-up bg-[#1c1c1e] text-white rounded-t-[28px] border-t border-white/15 p-4 space-y-4 shadow-2xl">
                         <div class="flex items-center justify-between">
-                            <button type="button" data-action="close-install" class="text-xs text-blue-400 hover:text-blue-300">ยกเลิก</button>
+                            <button type="button" data-action="close-install" class="px-3 py-1 rounded-full bg-white/10 text-xs text-gray-200 hover:bg-white/20">ยกเลิก</button>
                             <span class="text-xs font-semibold">เพิ่มไปยังหน้าจอโฮม</span>
-                            <button type="button" data-action="install-confirm" class="px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow animate-pulse">เพิ่ม</button>
-                        </div>
-
-                        <div class="text-[11px] text-blue-300 font-medium flex items-center gap-1.5">
-                            <span class="px-1.5 py-0.5 rounded bg-blue-500/20 border border-blue-400/40">ขั้นที่ 2/2</span>
-                            <span>ยืนยันชื่อและไอคอนแอปลงหน้าจอโฮม iPhone</span>
+                            <button type="button" data-action="install-confirm" class="px-3.5 py-1 rounded-full bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow animate-pulse">เพิ่ม</button>
                         </div>
 
                         <div class="bg-[#2c2c2e] rounded-2xl p-3.5 flex items-center gap-3">
@@ -677,7 +810,7 @@ const openInstallWalkthrough = (vid, step = 1) => {
                         </div>
 
                         <p class="text-[11px] text-gray-400 leading-relaxed text-center pb-2">
-                            เมื่อกดปุ่ม <b class="text-white">"เพิ่ม"</b> ระบบจะสร้างไอคอนแอปบนหน้าจอโฮม และเปิดใช้งานได้แบบเต็มจอไม่มีแถบ Safari
+                            เมื่อกดปุ่ม <b class="text-white">"เพิ่ม"</b> ระบบจะสร้างไอคอนแอปบนหน้าจอโฮมของ iPhone และเปิดใช้งานได้แบบเต็มจอไม่มีแถบ Safari
                         </p>
                     </div>
                 </div>
@@ -690,18 +823,18 @@ const openInstallWalkthrough = (vid, step = 1) => {
                 <div class="absolute inset-0 bg-black/45 flex flex-col items-end justify-start p-2.5">
                     <div class="animate-sheet-up w-64 bg-[#202632] text-white rounded-2xl border border-gray-600/70 shadow-2xl overflow-hidden text-xs">
                         <div class="px-3.5 py-2.5 bg-[#151a22] border-b border-gray-700 flex items-center justify-between">
-                            <span class="text-[11px] font-semibold text-emerald-300">ขั้นที่ 1/2: เมนู Chrome (⋮)</span>
+                            <span class="text-[11px] font-semibold text-emerald-300">เมนู Chrome (⋮)</span>
                             <button type="button" data-action="close-install" class="text-gray-400 hover:text-white">✕</button>
                         </div>
                         <div class="divide-y divide-gray-700/60">
-                            <div class="px-3.5 py-2.5 flex items-center gap-2.5 opacity-55"><span>➕</span><span>แท็บใหม่</span></div>
-                            <div class="px-3.5 py-2.5 flex items-center gap-2.5 opacity-55"><span>⭐</span><span>เพิ่มบุ๊กมาร์ก</span></div>
+                            <div class="px-3.5 py-2.5 flex items-center gap-2.5 opacity-60"><span>➕</span><span>แท็บใหม่</span></div>
+                            <div class="px-3.5 py-2.5 flex items-center gap-2.5 opacity-60"><span>⭐</span><span>เพิ่มบุ๊กมาร์ก</span></div>
                             <button type="button" data-action="install-step-2" class="w-full px-3.5 py-3 flex items-center justify-between bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 font-semibold transition-colors">
                                 <span class="flex items-center gap-2"><span>📲</span><span>ติดตั้งแอป / เพิ่มหน้าหลัก</span></span>
                                 <span class="px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[9px] animate-pulse">กดตรงนี้</span>
                             </button>
-                            <div class="px-3.5 py-2.5 flex items-center gap-2.5 opacity-55"><span>🔗</span><span>แชร์...</span></div>
-                            <div class="px-3.5 py-2.5 flex items-center gap-2.5 opacity-55"><span>⚙️</span><span>การตั้งค่า</span></div>
+                            <div class="px-3.5 py-2.5 flex items-center gap-2.5 opacity-60"><span>🔗</span><span>แชร์...</span></div>
+                            <div class="px-3.5 py-2.5 flex items-center gap-2.5 opacity-60"><span>⚙️</span><span>การตั้งค่า</span></div>
                         </div>
                     </div>
                 </div>
@@ -713,7 +846,7 @@ const openInstallWalkthrough = (vid, step = 1) => {
                         <div class="w-10 h-1 bg-gray-500/60 rounded-full mx-auto"></div>
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-bold">ติดตั้งแอปพลิเคชันหรือไม่?</span>
-                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">ขั้นที่ 2/2</span>
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">Android PWA</span>
                         </div>
                         <div class="bg-[#141922] rounded-2xl p-3 flex items-center gap-3 border border-gray-700/60">
                             ${renderAppIconMarkup(meta, 'w-12 h-12', 'rounded-full')}
@@ -1199,16 +1332,16 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
                     <path d="M104,40A16,16,0,1,1,88,24,16,16,0,0,1,104,40Zm48-16a16,16,0,1,0,16,16A16,16,0,0,0,152,24ZM88,112a16,16,0,1,0,16,16A16,16,0,0,0,88,112Zm64,0a16,16,0,1,0,16,16A16,16,0,0,0,152,112ZM88,200a16,16,0,1,0,16,16A16,16,0,0,0,88,200Zm64,0a16,16,0,1,0,16,16A16,16,0,0,0,152,200Z"></path>
                 </svg>
             </div>
-            <select id="select-${vid}" class="bg-transparent border-none outline-none text-gray-200 text-xs sm:text-sm font-medium cursor-pointer py-1 pl-1 pr-4 appearance-none focus:ring-0 max-w-[175px]">
+            <select id="select-${vid}" class="bg-transparent border-none outline-none text-gray-200 text-xs font-medium cursor-pointer py-1 pl-1 pr-2 appearance-none focus:ring-0 max-w-[135px] truncate">
                 ${generateDropdownHTML(devKey)}
             </select>
             <!-- ปุ่มสลับโหมดหน้าจอมือถือ (โฮม / แอปลงเครื่อง / เบราว์เซอร์) -->
             <div id="mode-controls-${vid}" class="flex items-center bg-[#0b0f19] p-0.5 rounded-lg border border-gray-700/80">
-                <button id="btn-mode-home-${vid}" type="button" class="px-2 py-1 rounded-md text-[11px] font-medium text-gray-400 hover:text-white transition-colors" title="หน้าจอโฮมมือถือพร้อมไอคอนแอป">🏠 โฮม</button>
-                <button id="btn-mode-app-${vid}" type="button" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-blue-600 text-white shadow-sm transition-colors" title="โหมดแอปติดตั้งลงเครื่อง (เต็มจอ ไม่มีแถบเว็บ)">📱 แอป</button>
-                <button id="btn-mode-browser-${vid}" type="button" class="px-2 py-1 rounded-md text-[11px] font-medium text-gray-400 hover:text-white transition-colors" title="โหมดเปิดผ่าน Safari / Chrome">🌐 เว็บ</button>
+                <button id="btn-mode-home-${vid}" type="button" class="px-1.5 py-1 rounded-md text-[11px] font-medium text-gray-400 hover:text-white transition-colors" title="หน้าจอโฮมมือถือพร้อมไอคอนแอป">🏠 โฮม</button>
+                <button id="btn-mode-app-${vid}" type="button" class="px-1.5 py-1 rounded-md text-[11px] font-semibold bg-blue-600 text-white shadow-sm transition-colors" title="โหมดแอปติดตั้งลงเครื่อง (เต็มจอ ไม่มีแถบเว็บ)">📱 แอป</button>
+                <button id="btn-mode-browser-${vid}" type="button" class="px-1.5 py-1 rounded-md text-[11px] font-medium text-gray-400 hover:text-white transition-colors" title="โหมดเปิดผ่าน Safari / Chrome">🌐 เว็บ</button>
             </div>
-            <button id="btn-install-demo-${vid}" type="button" class="px-2 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-300 text-[11px] font-medium transition-colors" title="จำลองขั้นตอนกดแชร์เพิ่มลงหน้าจอโฮม">📲 ติดตั้ง</button>
+            <button id="btn-install-demo-${vid}" type="button" class="px-1.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-300 text-[11px] font-medium transition-colors" title="จำลองขั้นตอนกดแชร์เพิ่มลงหน้าจอโฮม">📲 ติดตั้ง</button>
             <div class="w-px h-5 bg-gray-700 mx-0.5"></div>
             <!-- ปุ่มสลับล็อค/ปลดล็อคสัดส่วนตามรุ่นโทรศัพท์ -->
             <button id="btn-lock-${vid}" class="p-1.5 rounded-lg text-blue-400 hover:bg-gray-700 transition-colors" title="ล็อคขนาดตามสัดส่วนของโทรศัพท์ (คลิกเพื่อสลับ)">
@@ -1487,9 +1620,16 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
         else if (action === 'switch-browser') setViewScreenMode(vid, 'browser');
         else if (action === 'install-demo') openInstallWalkthrough(vid, 1);
         else if (action === 'install-step-2') openInstallWalkthrough(vid, 2);
+        else if (action === 'install-step-3') openInstallWalkthrough(vid, 3);
         else if (action === 'install-confirm') completeInstallWalkthrough(vid);
         else if (action === 'close-install') closeInstallWalkthrough(vid);
-        else if (action === 'reload-view') {
+        else if (action === 'focus-url') {
+            const urlInput = document.getElementById('global-url-input');
+            if (urlInput) {
+                urlInput.focus();
+                urlInput.select();
+            }
+        } else if (action === 'reload-view') {
             loader.classList.remove('hidden');
             iframe.src = iframe.src;
         }
@@ -1655,8 +1795,8 @@ const openPwaCompareLayout = () => {
         delete state.views[vid];
     });
 
-    createView('iphone-17', { deviceKey: 'iphone-17', screenMode: 'home', x: 40, y: 30, isLocked: true });
-    createView('samsung-s24', { deviceKey: 'samsung-s24', screenMode: 'home', x: 480, y: 30, isLocked: true });
+    createView('iphone-17', { deviceKey: 'iphone-17', screenMode: 'browser', x: 40, y: 30, isLocked: true });
+    createView('samsung-s24', { deviceKey: 'samsung-s24', screenMode: 'browser', x: 480, y: 30, isLocked: true });
 
     setTimeout(() => {
         fitToScreen();
@@ -2065,11 +2205,11 @@ const init = () => {
         }
     }
 
-    // หากไม่ได้เปิดจากลิงก์แชร์ ให้เปิดหน้าจอเริ่มต้น: iPhone 17 (iOS), Samsung Galaxy S24 (Android) และ Desktop 1080p
+    // หากไม่ได้เปิดจากลิงก์แชร์ ให้เปิดหน้าจอเริ่มต้น: iPhone 17 (Safari), Samsung Galaxy S24 (App) และ Desktop 1080p
     if (!loadedFromShare) {
-        createView('iphone-17');
-        createView('samsung-s24');
-        createView('desktop-1080p');
+        createView('iphone-17', { deviceKey: 'iphone-17', screenMode: 'browser', x: 40, y: 30, isLocked: true });
+        createView('samsung-s24', { deviceKey: 'samsung-s24', screenMode: 'app', x: 475, y: 30, isLocked: true });
+        createView('desktop-1080p', { deviceKey: 'desktop-1080p', screenMode: 'app', x: 880, y: 30, isLocked: true });
 
         // คำนวณและปรับขนาดอัตโนมัติให้พอดีกับหน้าจอของผู้ใช้ทันที
         setTimeout(() => {

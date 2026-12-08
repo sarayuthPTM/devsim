@@ -26,29 +26,34 @@
 </head>
 <body class="h-screen w-screen flex flex-col overflow-hidden">
 
-    <!-- แถบเมนูด้านบน (Top Navigation Bar) -->
-    <header class="glass-panel p-3 flex flex-col xl:flex-row items-center justify-between gap-4 z-50 shrink-0 shadow-lg">
-        <!-- โลโก้แอปพลิเคชัน -->
-        <div class="flex items-center gap-2 text-blue-500 font-bold text-xl tracking-tight shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256">
-                <path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM80,32h96a8,8,0,0,1,8,8v16H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8V72H184V216A8,8,0,0,1,176,224ZM128,176a12,12,0,1,0,12,12A12,12,0,0,0,128,176Z"></path>
-            </svg>
-            DevSim
-        </div>
+    <!-- แถบเมนูด้านบน (Top Navigation Bar - 2 แถวชัดเจน ไม่บีบช่องใส่ URL) -->
+    <header class="glass-panel px-4 py-2.5 flex flex-col gap-2.5 z-50 shrink-0 shadow-lg">
+        <!-- แถวที่ 1: โลโก้ + ช่องใส่ URL เว็บขนาดใหญ่ชัดเจน + ปุ่มหลัก -->
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+            <!-- โลโก้แอปพลิเคชัน -->
+            <div class="flex items-center justify-between lg:justify-start gap-2 shrink-0">
+                <div class="flex items-center gap-2 text-blue-500 font-bold text-xl tracking-tight">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256">
+                        <path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM80,32h96a8,8,0,0,1,8,8v16H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8V72H184V216A8,8,0,0,1,176,224ZM128,176a12,12,0,1,0,12,12A12,12,0,0,0,128,176Z"></path>
+                    </svg>
+                    DevSim
+                </div>
+                <span class="lg:hidden text-[11px] text-gray-400">ใส่ URL ด้านล่างเพื่อจำลอง</span>
+            </div>
 
-        <!-- ช่องกรอก URL ส่วนกลาง และปุ่มดำเนินการ -->
-        <div class="flex flex-col sm:flex-row flex-1 w-full max-w-4xl gap-2 items-center">
-            <div class="flex flex-1 w-full bg-[#0b0e14] p-1.5 rounded-xl border border-gray-700 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all shadow-inner">
-                <div class="flex items-center px-3 text-gray-500">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256">
+            <!-- ช่องกรอก URL ส่วนกลาง (กว้างเต็มพื้นที่ ไม่โดนบีบ) -->
+            <div class="flex flex-1 min-w-0 lg:max-w-3xl bg-[#0b0e14] p-1.5 rounded-xl border border-blue-500/40 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/25 transition-all shadow-inner">
+                <div class="flex items-center gap-1.5 px-2.5 text-blue-400 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 256 256">
                         <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.83,87.83,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z"></path>
                     </svg>
+                    <span class="hidden sm:inline text-xs font-semibold text-blue-300/90">URL เว็บ:</span>
                 </div>
                 <input 
                     type="text" 
                     id="global-url-input"
-                    class="w-full bg-transparent border-none outline-none text-gray-100 placeholder-gray-500 py-1.5 text-sm font-mono"
-                    placeholder="Enter URL (e.g. demo.html, http://localhost:3000)"
+                    class="w-full min-w-[160px] bg-transparent border-none outline-none text-gray-100 placeholder-gray-500 py-1.5 px-1 text-sm font-mono"
+                    placeholder="วางลิงก์เว็บไซต์ที่นี่ เช่น https://google.com หรือ https://kbs-warehouse-system.web.app"
                     value="demo.html"
                 >
                 <div class="flex items-center gap-1.5 shrink-0 pl-2 border-l border-gray-700 ml-1">
@@ -63,79 +68,82 @@
                 </div>
             </div>
 
-            <!-- Quick Presets -->
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                <button id="btn-preset-demo" class="text-xs bg-blue-950/60 border border-blue-500/40 text-blue-300 hover:bg-blue-900 px-3 py-2 rounded-xl transition-colors font-medium flex items-center gap-1">
-                    🌟 <span>เว็บทดสอบ Demo</span>
-                </button>
-                <button id="btn-preset-wiki" class="text-xs bg-[#1a1d24] border border-gray-700 text-gray-300 hover:bg-gray-700 px-3 py-2 rounded-xl transition-colors font-medium flex items-center gap-1">
-                    🌐 <span>Wikipedia</span>
-                </button>
-                <button id="btn-preset-pwa-compare" class="text-xs bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-900 px-3 py-2 rounded-xl transition-colors font-medium flex items-center gap-1.5" title="จำลองเทียบหน้าจอโฮม & แอปลงเครื่อง iPhone (iOS) และ Android พร้อมกัน">
+            <!-- ปุ่มดำเนินการหลักขวาบน -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0 justify-end">
+                <button id="btn-preset-pwa-compare" class="text-xs bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-900 px-3 py-2 rounded-xl transition-colors font-semibold flex items-center gap-1.5 shadow-sm" title="จำลองเทียบ iPhone (iOS) และ Android พร้อมวิธีแชร์ลงหน้าจอโฮม">
                     📲 <span>เทียบแอป iOS / Android</span>
+                </button>
+                <button id="btn-add-view" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 shadow-sm shadow-emerald-900/20" title="เพิ่มหน้าจอจำลองใหม่">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 256 256">
+                        <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path>
+                    </svg>
+                    <span>Add View</span>
+                </button>
+                <button id="btn-share" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 shadow-sm shadow-indigo-900/20" title="แชร์หน้าจอจำลองให้ผู้อื่นดู (Share Workspace)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 256 256">
+                        <path d="M192,136a40,40,0,0,0-31.54,15.48l-54.89-31.37a40,40,0,0,0,0-24.22L160.46,64.52A40,40,0,1,0,152,40a39.81,39.81,0,0,0,1.54,10.52L98.65,81.89a40,40,0,1,0,0,44.22l54.89,31.37A39.81,39.81,0,0,0,152,168a40,40,0,1,0,40-32ZM192,24a24,24,0,1,1-24,24A24,24,0,0,1,192,24ZM64,152a24,24,0,1,1,24-24A24,24,0,0,1,64,152ZM192,232a24,24,0,1,1,24-24A24,24,0,0,1,192,232Z"></path>
+                    </svg>
+                    <span>แชร์</span>
+                </button>
+                <button id="btn-manual" class="bg-[#1a1d24] hover:bg-gray-700 border border-gray-600 text-gray-200 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 shadow-sm" title="คู่มือการใช้งาน DevSim (User Manual)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 256 256">
+                        <path d="M216,32H72A48.05,48.05,0,0,0,24,80V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V40A8,8,0,0,0,216,32ZM72,48H208V192H72a32,32,0,0,1-32-32V80A32,32,0,0,1,72,48ZM208,208H40V169.41A47.93,47.93,0,0,0,72,176H208Z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">คู่มือ</span>
                 </button>
             </div>
         </div>
 
-        <!-- ปุ่มควบคุมส่วนกลาง (สเกลหน้าจอ / เพิ่มอุปกรณ์ / เพิ่มหน้าจอ) -->
-        <div class="flex flex-wrap items-center gap-2 shrink-0 justify-center">
-            <!-- ปุ่มปรับสเกลขนาดหน้าจอ (Zoom Controls) -->
-            <div class="flex items-center bg-[#13161c] px-2 py-1 rounded-xl border border-gray-700 shadow-sm text-xs">
-                <span class="text-gray-400 pl-1 pr-1.5 text-[11px] font-medium hidden sm:inline">Scale:</span>
-                <button id="btn-zoom-out" class="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700 transition-colors" title="Zoom Out (ย่อขนาด)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"></path></svg>
+        <!-- แถวที่ 2: เว็บทดสอบด่วน + การซูม + จัดเรียง + Custom Device -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-white/5 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-gray-500 text-[11px] hidden sm:inline">เว็บตัวอย่าง:</span>
+                <button id="btn-preset-demo" class="text-xs bg-blue-950/60 border border-blue-500/40 text-blue-300 hover:bg-blue-900 px-2.5 py-1 rounded-lg transition-colors font-medium flex items-center gap-1">
+                    🌟 <span>เว็บทดสอบ Demo</span>
                 </button>
-                <select id="select-zoom" class="bg-transparent border-none outline-none text-blue-400 text-xs font-semibold px-1 py-0.5 cursor-pointer appearance-none text-center">
-                    <option value="fit" selected>📐 พอดีจอ (Fit All)</option>
-                    <option value="0.4">40%</option>
-                    <option value="0.5">50%</option>
-                    <option value="0.6">60%</option>
-                    <option value="0.7">70%</option>
-                    <option value="0.75">75%</option>
-                    <option value="0.85">85%</option>
-                    <option value="1">100%</option>
-                </select>
-                <button id="btn-zoom-in" class="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700 transition-colors" title="Zoom In (ขยายขนาด)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg>
-                </button>
-                <button id="btn-zoom-fit" class="ml-1 px-2 py-0.5 text-xs font-semibold rounded-lg bg-blue-600/30 hover:bg-blue-600/50 text-blue-300 border border-blue-500/50 transition-colors flex items-center gap-1" title="คำนวณและปรับสเกลพอดีหน้าจอทั้งหมดอัตโนมัติ">
-                    <span>📐</span>
-                    <span>Fit</span>
+                <button id="btn-preset-wiki" class="text-xs bg-[#1a1d24] border border-gray-700 text-gray-300 hover:bg-gray-700 px-2.5 py-1 rounded-lg transition-colors font-medium flex items-center gap-1">
+                    🌐 <span>Wikipedia</span>
                 </button>
             </div>
 
-            <!-- ปุ่มจัดเรียงตำแหน่งหน้าจออัตโนมัติ -->
-            <button id="btn-align-views" class="bg-[#1a1d24] hover:bg-gray-700 border border-gray-600 text-gray-200 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 shadow-sm" title="จัดเรียงหน้าจอทุกเครื่องให้เป็นระเบียบเรียงแถวกัน">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM104,72a8,8,0,0,1,8-8h32a8,8,0,0,1,8,8V184a8,8,0,0,1-8,8H112a8,8,0,0,1-8-8Z"></path></svg>
-                <span class="hidden sm:inline">จัดเรียงแถว</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- ปุ่มปรับสเกลขนาดหน้าจอ (Zoom Controls) -->
+                <div class="flex items-center bg-[#13161c] px-2 py-0.5 rounded-lg border border-gray-700 shadow-sm text-xs">
+                    <span class="text-gray-400 pl-1 pr-1.5 text-[11px] font-medium hidden sm:inline">Scale:</span>
+                    <button id="btn-zoom-out" class="p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors" title="Zoom Out (ย่อขนาด)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"></path></svg>
+                    </button>
+                    <select id="select-zoom" class="bg-transparent border-none outline-none text-blue-400 text-xs font-semibold px-1 py-0.5 cursor-pointer appearance-none text-center">
+                        <option value="fit" selected>📐 พอดีจอ (Fit All)</option>
+                        <option value="0.4">40%</option>
+                        <option value="0.5">50%</option>
+                        <option value="0.6">60%</option>
+                        <option value="0.7">70%</option>
+                        <option value="0.75">75%</option>
+                        <option value="0.85">85%</option>
+                        <option value="1">100%</option>
+                    </select>
+                    <button id="btn-zoom-in" class="p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors" title="Zoom In (ขยายขนาด)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg>
+                    </button>
+                    <button id="btn-zoom-fit" class="ml-1 px-2 py-0.5 text-[11px] font-semibold rounded-md bg-blue-600/30 hover:bg-blue-600/50 text-blue-300 border border-blue-500/50 transition-colors flex items-center gap-1" title="คำนวณและปรับสเกลพอดีหน้าจอทั้งหมดอัตโนมัติ">
+                        <span>📐</span><span>Fit</span>
+                    </button>
+                </div>
 
-            <button id="btn-add-device" class="bg-[#1a1d24] hover:bg-gray-700 border border-gray-600 text-gray-200 px-3 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 shadow-sm" title="Create a Custom Device Spec">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
-                    <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path>
-                </svg>
-                <span class="hidden md:inline">Custom Device</span>
-            </button>
-            <button id="btn-add-view" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 shadow-sm shadow-emerald-900/20" title="Add a new screen view">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
-                    <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path>
-                </svg>
-                Add View
-            </button>
-            <!-- ปุ่มแชร์ให้ผู้อื่นดู (Share Button) -->
-            <button id="btn-share" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5 shadow-sm shadow-indigo-900/20" title="แชร์หน้าจอจำลองให้ผู้อื่นดู (Share Workspace)">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
-                    <path d="M192,136a40,40,0,0,0-31.54,15.48l-54.89-31.37a40,40,0,0,0,0-24.22L160.46,64.52A40,40,0,1,0,152,40a39.81,39.81,0,0,0,1.54,10.52L98.65,81.89a40,40,0,1,0,0,44.22l54.89,31.37A39.81,39.81,0,0,0,152,168a40,40,0,1,0,40-32ZM192,24a24,24,0,1,1-24,24A24,24,0,0,1,192,24ZM64,152a24,24,0,1,1,24-24A24,24,0,0,1,64,152ZM192,232a24,24,0,1,1,24-24A24,24,0,0,1,192,232Z"></path>
-                </svg>
-                <span>แชร์</span>
-            </button>
-            <!-- ปุ่มคู่มือการใช้งาน (User Manual Button) -->
-            <button id="btn-manual" class="bg-[#1a1d24] hover:bg-gray-700 border border-gray-600 text-gray-200 px-3 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5 shadow-sm" title="คู่มือการใช้งาน DevSim (User Manual)">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
-                    <path d="M216,32H72A48.05,48.05,0,0,0,24,80V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V40A8,8,0,0,0,216,32ZM72,48H208V192H72a32,32,0,0,1-32-32V80A32,32,0,0,1,72,48ZM208,208H40V169.41A47.93,47.93,0,0,0,72,176H208Z"></path>
-                </svg>
-                <span class="hidden sm:inline">คู่มือ</span>
-            </button>
+                <!-- ปุ่มจัดเรียงตำแหน่งหน้าจออัตโนมัติ -->
+                <button id="btn-align-views" class="bg-[#1a1d24] hover:bg-gray-700 border border-gray-600 text-gray-200 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 shadow-sm" title="จัดเรียงหน้าจอทุกเครื่องให้เป็นระเบียบเรียงแถวกัน">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM104,72a8,8,0,0,1,8-8h32a8,8,0,0,1,8,8V184a8,8,0,0,1-8,8H112a8,8,0,0,1-8-8Z"></path></svg>
+                    <span class="hidden sm:inline">จัดเรียงแถว</span>
+                </button>
+
+                <button id="btn-add-device" class="bg-[#1a1d24] hover:bg-gray-700 border border-gray-600 text-gray-200 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1 shadow-sm" title="Create a Custom Device Spec">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 256 256">
+                        <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path>
+                    </svg>
+                    <span>Custom Device</span>
+                </button>
+            </div>
         </div>
     </header>
 

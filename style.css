@@ -314,8 +314,8 @@ body.dragging-active .drag-shield {
 }
 
 .os-statusbar-ios {
-    height: 44px;
-    padding: 12px 22px 4px;
+    height: 46px;
+    padding: 13px 24px 4px;
 }
 
 .os-statusbar-android {
@@ -351,11 +351,18 @@ body.dragging-active .drag-shield {
 }
 
 .os-homescreen-ios {
-    background: radial-gradient(circle at 20% 20%, #3b82f6 0%, #1d4ed8 32%, #312e81 68%, #0f172a 100%);
+    background:
+        radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.55) 0%, transparent 48%),
+        radial-gradient(circle at 82% 28%, rgba(168, 85, 247, 0.55) 0%, transparent 50%),
+        radial-gradient(circle at 30% 78%, rgba(37, 99, 235, 0.65) 0%, transparent 55%),
+        linear-gradient(160deg, #0b1120 0%, #172554 46%, #1e1b4b 82%, #090d16 100%);
 }
 
 .os-homescreen-android {
-    background: radial-gradient(circle at 80% 15%, #10b981 0%, #0f766e 34%, #1e293b 72%, #090d16 100%);
+    background:
+        radial-gradient(circle at 82% 18%, rgba(52, 211, 153, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 15% 68%, rgba(14, 165, 233, 0.4) 0%, transparent 52%),
+        linear-gradient(165deg, #06141b 0%, #0f292e 45%, #111827 85%, #070b12 100%);
 }
 
 /* แอปไอคอนบนหน้าจอโฮม */
