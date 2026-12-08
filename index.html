@@ -36,7 +36,8 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256">
                         <path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM80,32h96a8,8,0,0,1,8,8v16H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8V72H184V216A8,8,0,0,1,176,224ZM128,176a12,12,0,1,0,12,12A12,12,0,0,0,128,176Z"></path>
                     </svg>
-                    DevSim
+                    <span>DevSim</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-gradient-to-r from-amber-500/20 to-yellow-500/20 border border-amber-400/40 text-amber-300 font-bold tracking-wider">PRO</span>
                 </div>
                 <span class="lg:hidden text-[11px] text-gray-400">ใส่ URL ด้านล่างเพื่อจำลอง</span>
             </div>
@@ -69,23 +70,29 @@
             </div>
 
             <!-- ปุ่มดำเนินการหลักขวาบน -->
-            <div class="flex flex-wrap items-center gap-2 shrink-0 justify-end">
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0 justify-end">
                 <button id="btn-preset-pwa-compare" class="text-xs bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-900 px-3 py-2 rounded-xl transition-colors font-semibold flex items-center gap-1.5 shadow-sm" title="จำลองเทียบ iPhone (iOS) และ Android พร้อมวิธีแชร์ลงหน้าจอโฮม">
                     📲 <span>เทียบแอป iOS / Android</span>
                 </button>
-                <button id="btn-add-view" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 shadow-sm shadow-emerald-900/20" title="เพิ่มหน้าจอจำลองใหม่">
+                <button id="btn-pwa-studio" class="text-xs bg-amber-950/70 border border-amber-500/50 text-amber-300 hover:bg-amber-900/70 px-3 py-2 rounded-xl transition-colors font-semibold flex items-center gap-1.5 shadow-sm" title="ปรับแต่งชื่อแอป โลโก้ไอคอน และสร้างโค้ด PWA สำหรับเว็บของคุณ">
+                    🎨 <span>PWA Studio</span>
+                </button>
+                <button id="btn-present-mode" class="text-xs bg-sky-950/80 border border-sky-500/50 text-sky-300 hover:bg-sky-900 px-3 py-2 rounded-xl transition-colors font-semibold flex items-center gap-1.5 shadow-sm" title="โหมดพรีเซนต์คลีนๆ ซ่อนเมนูเพื่อสาธิตให้ลูกค้าหรือผู้บริหารดู">
+                    🎬 <span>พรีเซนต์</span>
+                </button>
+                <button id="btn-add-view" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 shadow-sm shadow-emerald-900/20" title="เพิ่มหน้าจอจำลองใหม่">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 256 256">
                         <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path>
                     </svg>
                     <span>Add View</span>
                 </button>
-                <button id="btn-share" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 shadow-sm shadow-indigo-900/20" title="แชร์หน้าจอจำลองให้ผู้อื่นดู (Share Workspace)">
+                <button id="btn-share" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 shadow-sm shadow-indigo-900/20" title="แชร์หน้าจอจำลองให้ผู้อื่นดู (Share Workspace)">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 256 256">
                         <path d="M192,136a40,40,0,0,0-31.54,15.48l-54.89-31.37a40,40,0,0,0,0-24.22L160.46,64.52A40,40,0,1,0,152,40a39.81,39.81,0,0,0,1.54,10.52L98.65,81.89a40,40,0,1,0,0,44.22l54.89,31.37A39.81,39.81,0,0,0,152,168a40,40,0,1,0,40-32ZM192,24a24,24,0,1,1-24,24A24,24,0,0,1,192,24ZM64,152a24,24,0,1,1,24-24A24,24,0,0,1,64,152ZM192,232a24,24,0,1,1,24-24A24,24,0,0,1,192,232Z"></path>
                     </svg>
                     <span>แชร์</span>
                 </button>
-                <button id="btn-manual" class="bg-[#1a1d24] hover:bg-gray-700 border border-gray-600 text-gray-200 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 shadow-sm" title="คู่มือการใช้งาน DevSim (User Manual)">
+                <button id="btn-manual" class="bg-[#1a1d24] hover:bg-gray-700 border border-gray-600 text-gray-200 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1 shadow-sm" title="คู่มือการใช้งาน DevSim (User Manual)">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 256 256">
                         <path d="M216,32H72A48.05,48.05,0,0,0,24,80V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V40A8,8,0,0,0,216,32ZM72,48H208V192H72a32,32,0,0,1-32-32V80A32,32,0,0,1,72,48ZM208,208H40V169.41A47.93,47.93,0,0,0,72,176H208Z"></path>
                     </svg>
@@ -94,22 +101,44 @@
             </div>
         </div>
 
-        <!-- แถวที่ 2: เว็บทดสอบด่วน + การซูม + จัดเรียง + Custom Device -->
+        <!-- แถวที่ 2: เว็บทดสอบด่วน + ชุดหน้าจอโปรด + เครื่องมือ Pro (ธีม/Safe Area/Zoom) -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-white/5 text-xs">
             <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-gray-500 text-[11px] hidden sm:inline">เว็บตัวอย่าง:</span>
+                <span class="text-gray-500 text-[11px] hidden sm:inline">ตัวอย่าง:</span>
                 <button id="btn-preset-demo" class="text-xs bg-blue-950/60 border border-blue-500/40 text-blue-300 hover:bg-blue-900 px-2.5 py-1 rounded-lg transition-colors font-medium flex items-center gap-1">
-                    🌟 <span>เว็บทดสอบ Demo</span>
+                    🌟 <span>Demo</span>
                 </button>
                 <button id="btn-preset-wiki" class="text-xs bg-[#1a1d24] border border-gray-700 text-gray-300 hover:bg-gray-700 px-2.5 py-1 rounded-lg transition-colors font-medium flex items-center gap-1">
                     🌐 <span>Wikipedia</span>
                 </button>
+                <div class="w-px h-4 bg-gray-700 mx-0.5 hidden sm:block"></div>
+                <!-- บันทึก & เรียกชุดหน้าจอโปรด -->
+                <div class="flex items-center gap-1 bg-[#13161c] px-1.5 py-0.5 rounded-lg border border-gray-700">
+                    <span class="text-gray-400 text-[11px] pl-1 hidden md:inline">💾 ชุดจอ:</span>
+                    <select id="select-workspace-preset" class="bg-transparent border-none outline-none text-gray-200 text-xs py-0.5 px-1 max-w-[140px] cursor-pointer">
+                        <option value="">-- เลือกชุดที่บันทึก --</option>
+                    </select>
+                    <button id="btn-save-preset" class="px-2 py-0.5 rounded bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 border border-indigo-500/40 text-[11px] font-medium transition-colors" title="บันทึกการจัดวางหน้าจอปัจจุบันเป็นชุดโปรด">บันทึก</button>
+                    <button id="btn-delete-preset" class="hidden px-1.5 py-0.5 rounded bg-red-900/30 hover:bg-red-800/50 text-red-300 text-[11px]" title="ลบชุดหน้าจอที่เลือก">✕</button>
+                </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <!-- สลับธีม OS (Dark / Light) -->
+                <button id="btn-toggle-os-theme" class="bg-[#13161c] hover:bg-gray-800 border border-gray-700 text-gray-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1" title="สลับสีธีมระบบมือถือ (Status Bar / Safari / Chrome / Home Screen) ระหว่างโหมดมืดกับโหมดสว่าง">
+                    <span id="os-theme-icon">🌙</span>
+                    <span id="os-theme-label" class="hidden sm:inline">Dark OS</span>
+                </button>
+
+                <!-- แสดง/ซ่อน เส้น Safe Area -->
+                <button id="btn-toggle-safe-area" class="bg-[#13161c] hover:bg-gray-800 border border-gray-700 text-gray-300 px-2.5 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1" title="แสดงเส้นขอบปลอดภัย Safe Area (เช็กว่าเว็บโดนติ่งหน้าจอหรือ Home Bar บังหรือไม่)">
+                    <span>📏</span>
+                    <span class="hidden sm:inline">Safe Area</span>
+                </button>
+
                 <!-- ปุ่มปรับสเกลขนาดหน้าจอ (Zoom Controls) -->
                 <div class="flex items-center bg-[#13161c] px-2 py-0.5 rounded-lg border border-gray-700 shadow-sm text-xs">
-                    <span class="text-gray-400 pl-1 pr-1.5 text-[11px] font-medium hidden sm:inline">Scale:</span>
+                    <span class="text-gray-400 pl-1 pr-1.5 text-[11px] font-medium hidden lg:inline">Scale:</span>
                     <button id="btn-zoom-out" class="p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors" title="Zoom Out (ย่อขนาด)">
                         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"></path></svg>
                     </button>
@@ -132,23 +161,35 @@
                 </div>
 
                 <!-- ปุ่มจัดเรียงตำแหน่งหน้าจออัตโนมัติ -->
-                <button id="btn-align-views" class="bg-[#1a1d24] hover:bg-gray-700 border border-gray-600 text-gray-200 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 shadow-sm" title="จัดเรียงหน้าจอทุกเครื่องให้เป็นระเบียบเรียงแถวกัน">
+                <button id="btn-align-views" class="bg-[#1a1d24] hover:bg-gray-700 border border-gray-600 text-gray-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 shadow-sm" title="จัดเรียงหน้าจอทุกเครื่องให้เป็นระเบียบเรียงแถวกัน">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM104,72a8,8,0,0,1,8-8h32a8,8,0,0,1,8,8V184a8,8,0,0,1-8,8H112a8,8,0,0,1-8-8Z"></path></svg>
                     <span class="hidden sm:inline">จัดเรียงแถว</span>
                 </button>
 
-                <button id="btn-add-device" class="bg-[#1a1d24] hover:bg-gray-700 border border-gray-600 text-gray-200 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1 shadow-sm" title="Create a Custom Device Spec">
+                <button id="btn-add-device" class="bg-[#1a1d24] hover:bg-gray-700 border border-gray-600 text-gray-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1 shadow-sm" title="Create a Custom Device Spec">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 256 256">
                         <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path>
                     </svg>
-                    <span>Custom Device</span>
+                    <span class="hidden md:inline">Custom Device</span>
+                </button>
+
+                <button id="btn-reset-workspace" class="bg-[#1a1d24] hover:bg-rose-950/70 border border-gray-700 hover:border-rose-500/50 text-gray-400 hover:text-rose-300 px-2 py-1 rounded-lg text-xs transition-all" title="รีเซ็ตหน้าจอเริ่มต้น (iPhone + Android + Desktop)">
+                    ↺
                 </button>
             </div>
         </div>
     </header>
 
     <!-- พื้นที่ทำงานหลักสำหรับวางหน้าจอจำลอง (Main Workspace) -->
-    <main class="flex-1 overflow-auto relative bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gray-800/10 via-[#0b0f19] to-black">
+    <main id="main-stage" class="flex-1 overflow-auto relative bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gray-800/10 via-[#0b0f19] to-black">
+        <!-- แถบควบคุมลอยตัวในโหมดพรีเซนต์ (Presentation Floating Bar) -->
+        <div id="presentation-bar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] bg-[#13161c]/90 backdrop-blur-xl border border-white/15 px-4 py-2 rounded-full shadow-2xl flex items-center gap-2.5 text-xs">
+            <span class="text-sky-300 font-semibold flex items-center gap-1.5 pr-1 border-r border-white/15">🎬 โหมดพรีเซนต์</span>
+            <button id="btn-present-autoplay" class="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition-colors flex items-center gap-1">▶ เล่นสาธิตติดตั้งอัตโนมัติ</button>
+            <button id="btn-present-theme" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-gray-200 transition-colors">🌗 สลับธีมจอ</button>
+            <button id="btn-present-fit" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-gray-200 transition-colors">📐 พอดีจอ</button>
+            <button id="btn-exit-present" class="px-3 py-1.5 rounded-full bg-rose-600/80 hover:bg-rose-500 text-white font-semibold transition-colors">✕ ออก (Esc)</button>
+        </div>
         <div id="workspace" class="workspace">
             <!-- หน้าจอจำลองจะถูกแทรกเข้ามาผ่าน script.js -->
         </div>
@@ -418,7 +459,20 @@
                             <span class="text-blue-300">📱 แอป</span> (เปิดเต็มจอ Standalone + Status Bar ไม่มีแถบ URL),
                             <span class="text-amber-300">🌐 เว็บ</span> (เปิดใน Safari / Chrome มีแถบ URL และปุ่มแชร์)
                         </li>
-                        <li><b>ปุ่ม 📲 สาธิตติดตั้ง:</b> จำลองขั้นตอนการกด <i>"เพิ่มไปยังหน้าจอโฮม"</i> ของ iOS Share Sheet และ Android Chrome Install Sheet เพื่อใช้สาธิตให้ผู้ใช้งานดูได้ทันที</li>
+                        <li><b>ปุ่ม ▶ สาธิตอัตโนมัติ:</b> กดเพื่อแสดงลำดับขั้นตอนการติดตั้งเว็บแอปตั้งแต่เบราว์เซอร์จนเปิดเป็นแอปเต็มจออัตโนมัติ</li>
+                    </ul>
+                </div>
+
+                <!-- หมวด 7: ฟีเจอร์ระดับ Pro -->
+                <div class="bg-[#13161c] p-4 rounded-xl border border-amber-500/30 space-y-2">
+                    <h4 class="font-semibold text-white flex items-center gap-2 text-sm">
+                        <span class="text-amber-400">✨</span> 7. เครื่องมือระดับ Pro (Brand Studio, พรีเซนต์, Safe Area)
+                    </h4>
+                    <ul class="text-xs space-y-1.5 text-gray-300 list-disc list-inside">
+                        <li><b>🎨 PWA Studio:</b> แก้ไขชื่อแอป อัปโหลดโลโก้เพื่อดูบนหน้าจอ iOS/Android จริง และสร้างโค้ด <code>manifest.json</code> + Meta Tags ให้ก๊อปไปใส่ในเว็บของคุณได้ทันที</li>
+                        <li><b>🎬 โหมดพรีเซนต์:</b> ซ่อนเมนู DevSim ทั้งหมดเหลือเฉพาะตัวเครื่องสวยๆ พร้อมเปลี่ยนสีบอดี้ไทเทเนียมบนหัวเครื่องได้</li>
+                        <li><b>🌙/☀️ Dark &amp; Light OS + 📏 Safe Area:</b> สลับธีมระบบมือถือทั้ง 2 ค่ายและเปิดดูเส้นปลอดภัยขอบบน–ล่าง</li>
+                        <li><b>💾 Auto-Save &amp; ชุดจอโปรด:</b> ระบบบันทึกสถานะล่าสุดอัตโนมัติ และบันทึก Preset Layouts ไว้เรียกใช้ซ้ำได้</li>
                     </ul>
                 </div>
 
@@ -427,6 +481,92 @@
             <!-- Footer -->
             <div class="p-4 border-t border-gray-700 bg-[#13161c] flex justify-end shrink-0">
                 <button id="btn-close-manual" class="px-5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors shadow-sm">เข้าใจแล้ว (ปิดคู่มือ)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าต่าง Modal: PWA Brand Studio & Code Generator -->
+    <div id="pwa-studio-modal" class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="modal-content bg-[#1a1d24] border border-gray-700 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-5 border-b border-gray-700 flex justify-between items-center bg-[#13161c] shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg">🎨</div>
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-100">PWA Brand Studio</h3>
+                        <p class="text-xs text-gray-400">ปรับแต่งชื่อ โลโก้ไอคอนหน้าจอโฮม และสร้างโค้ด PWA ให้เว็บของคุณ</p>
+                    </div>
+                </div>
+                <button id="btn-close-pwa-studio-x" class="text-gray-400 hover:text-white transition-colors p-1 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256">
+                        <path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 overflow-y-auto flex-1 text-xs text-gray-300">
+                <!-- Live Icon Preview on iOS & Android -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#13161c] p-4 rounded-xl border border-gray-700/70">
+                    <div class="flex items-center gap-3.5">
+                        <div id="pwa-preview-ios" class="shrink-0"></div>
+                        <div>
+                            <div class="text-[11px] text-blue-300 font-semibold">🍎 ตัวอย่างบน iPhone (iOS)</div>
+                            <div id="pwa-preview-name-ios" class="text-sm font-bold text-white mt-0.5">SmartStore</div>
+                            <div class="text-[11px] text-gray-400">ไอคอนทรง Squircle มาตรฐาน Apple</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3.5">
+                        <div id="pwa-preview-android" class="shrink-0"></div>
+                        <div>
+                            <div class="text-[11px] text-emerald-300 font-semibold">🤖 ตัวอย่างบน Android</div>
+                            <div id="pwa-preview-name-android" class="text-sm font-bold text-white mt-0.5">SmartStore</div>
+                            <div class="text-[11px] text-gray-400">ไอคอนทรงกลม Material You</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Name & Upload Icon -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-semibold text-gray-300 mb-1.5">ชื่อแอปที่จะแสดงใต้ไอคอน (Short Name)</label>
+                        <input type="text" id="input-pwa-name" class="w-full bg-[#0b0f19] border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500" placeholder="เว้นว่าง = ดึงอัตโนมัติจาก URL">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-300 mb-1.5">อัปโหลดรูปไอคอน (PNG / JPG — บีบอัดอัตโนมัติ)</label>
+                        <div class="flex items-center gap-2">
+                            <label class="flex-1 cursor-pointer bg-[#0b0f19] hover:bg-gray-800 border border-gray-700 rounded-xl px-3.5 py-2 text-center text-gray-200 transition-colors">
+                                <span>📁 เลือกรูปโลโก้</span>
+                                <input type="file" id="input-pwa-icon-file" accept="image/*" class="hidden">
+                            </label>
+                            <button id="btn-reset-pwa-brand" type="button" class="px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 transition-colors" title="คืนค่าอัตโนมัติจาก URL">คืนค่า</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Theme Color -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-[#13161c] p-3 rounded-xl border border-gray-800">
+                    <div>
+                        <div class="font-semibold text-gray-200">สีธีมแอป (Theme Color)</div>
+                        <div class="text-[11px] text-gray-400">ใช้สำหรับสีพื้นหลังไอคอนเริ่มต้นและโค้ด <code>manifest.json</code></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="color" id="input-pwa-theme-color" value="#2563eb" class="w-9 h-9 rounded-lg bg-transparent border-none cursor-pointer">
+                        <span id="pwa-theme-hex" class="font-mono text-xs text-gray-300">#2563eb</span>
+                    </div>
+                </div>
+
+                <!-- PWA Code Generator -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-gray-200 flex items-center gap-1.5"><span>🧩</span> โค้ดพร้อมก๊อปไปใส่เว็บของคุณ (รองรับ iPhone &amp; Android)</span>
+                        <button id="btn-copy-pwa-code" type="button" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition-colors">คัดลอกโค้ด</button>
+                    </div>
+                    <textarea id="pwa-generated-code" readonly rows="7" class="w-full bg-[#0b0f19] border border-gray-700 rounded-xl p-3 text-[11px] font-mono text-emerald-300 focus:outline-none select-all"></textarea>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-gray-700 bg-[#13161c] flex justify-end gap-2 shrink-0">
+                <button id="btn-close-pwa-studio" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-gray-200 transition-colors">ปิด</button>
+                <button id="btn-save-pwa-studio" class="px-5 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white transition-colors shadow-lg">นำไปใช้กับจอจำลองทันที</button>
             </div>
         </div>
     </div>

@@ -59,14 +59,47 @@ select optgroup {
     animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
-/* ดีไซน์กรอบแบบ Mobile / Tablet */
+/* ดีไซน์กรอบแบบ Mobile / Tablet พร้อมขอบโลหะไทเทเนียมสมจริง */
 .device-mobile {
-    border: 14px solid #1a1d24;
+    border: 13px solid #16181e;
     border-radius: 3rem;
+    box-shadow:
+        0 0 0 2.5px #3f4451,
+        0 30px 60px -15px rgba(0, 0, 0, 0.85),
+        inset 0 0 18px rgba(255, 255, 255, 0.04);
+}
+
+/* สีตัวเครื่องไทเทเนียม 4 สไตล์ */
+.device-mobile.device-color-black {
+    box-shadow:
+        0 0 0 2.5px #383c47,
+        0 30px 60px -15px rgba(0, 0, 0, 0.88),
+        inset 0 0 16px rgba(255, 255, 255, 0.03);
+}
+
+.device-mobile.device-color-natural {
+    box-shadow:
+        0 0 0 3px #8e8982,
+        0 30px 60px -15px rgba(0, 0, 0, 0.85),
+        inset 0 0 16px rgba(255, 255, 255, 0.06);
+}
+
+.device-mobile.device-color-desert {
+    box-shadow:
+        0 0 0 3px #bfa082,
+        0 30px 60px -15px rgba(0, 0, 0, 0.85),
+        inset 0 0 16px rgba(255, 228, 196, 0.08);
+}
+
+.device-mobile.device-color-silver {
+    box-shadow:
+        0 0 0 3px #d1d6e0,
+        0 30px 60px -15px rgba(0, 0, 0, 0.85),
+        inset 0 0 16px rgba(255, 255, 255, 0.1);
 }
 
 .device-mobile .os-shell {
-    border-radius: 2.15rem;
+    border-radius: 2.18rem;
     overflow: hidden;
     background: #0f172a;
 }
@@ -452,4 +485,46 @@ body.dragging-active .drag-shield {
     justify-content: center;
     user-select: none;
     z-index: 45;
+}
+
+/* เส้นขอบ Safe Area สำหรับเช็กการถูกบังโดย Notch / Home Bar */
+.safearea-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 46;
+}
+
+/* ตัวบ่งชี้นิ้วแตะในโหมดเล่นสาธิตอัตโนมัติ */
+@keyframes tapPulse {
+    0%, 100% {
+        transform: scale(1) translateY(0);
+    }
+    50% {
+        transform: scale(0.86) translateY(3px);
+    }
+}
+
+.animate-tap-cue {
+    animation: tapPulse 0.85s ease-in-out infinite;
+}
+
+/* โหมดพรีเซนต์คลีนๆ (ซ่อนแถบเมนูเพื่อโชว์หน้าจอเดโมอย่างเดียว) */
+body.presentation-mode header {
+    display: none !important;
+}
+
+body.presentation-mode .view-header {
+    display: none !important;
+}
+
+body.presentation-mode .resize-handle {
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.presentation-mode .workspace {
+    background-image: radial-gradient(circle at 50% 30%, rgba(59, 130, 246, 0.12) 0%, transparent 55%),
+                      radial-gradient(rgba(255, 255, 255, 0.05) 1.5px, transparent 1.5px);
+    background-color: #070a12;
 }

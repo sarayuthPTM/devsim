@@ -10,8 +10,26 @@
 // 1. ค่าคงที่และโครงแบบเริ่มต้น (Configurations & Default Devices)
 // ==============================================================================
 
-/** คีย์สำหรับจัดเก็บข้อมูลอุปกรณ์กำหนดเองใน LocalStorage */
+/** คีย์สำหรับจัดเก็บข้อมูลใน LocalStorage */
 const STORAGE_KEY = 'devSimCustomDevicesV2';
+const AUTO_WORKSPACE_KEY = 'devSimAutoWorkspaceV1';
+const PRESETS_STORAGE_KEY = 'devSimWorkspacePresetsV1';
+const BRAND_STORAGE_KEY = 'devSimCustomBrandV1';
+
+/** รายการสีตัวเครื่องไทเทเนียม */
+const BODY_COLORS = [
+    { key: 'black', label: 'Black Titanium' },
+    { key: 'natural', label: 'Natural Titanium' },
+    { key: 'desert', label: 'Desert Titanium' },
+    { key: 'silver', label: 'Silver White' }
+];
+
+/** โดเมนยอดนิยมที่มีนโยบายบล็อกการฝังใน iframe (X-Frame-Options / CSP) */
+const KNOWN_BLOCKED_HOSTS = [
+    'google.com', 'www.google.com', 'facebook.com', 'www.facebook.com',
+    'instagram.com', 'youtube.com', 'www.youtube.com', 'github.com',
+    'twitter.com', 'x.com', 'line.me', 'tiktok.com', 'shopee.co.th', 'lazada.co.th'
+];
 
 /** รายการอุปกรณ์เริ่มต้นที่ระบบเตรียมไว้ให้ (ครบทั้ง iPhone, Android และ Desktop) */
 const DEFAULT_DEVICES = {
@@ -144,17 +162,27 @@ const DEFAULT_DEVICES = {
 const state = {
     globalUrl: 'demo.html',
     viewCounter: 0,
-    zoom: 0.55,        // ระดับสเกลการแสดงผล
-    isAutoFit: true,   // โหมดปรับขนาดพอดีจออัตโนมัติ (Smart Fit All)
+    zoom: 0.55,          // ระดับสเกลการแสดงผล
+    isAutoFit: true,     // โหมดปรับขนาดพอดีจออัตโนมัติ (Smart Fit All)
     shareMode: 'online', // โหมดการแชร์: 'online' (Vercel ทั่วโลก 24 ชม.) หรือ 'wifi' (Local LAN)
+    osTheme: 'dark',     // ธีมระบบมือถือ: 'dark' | 'light'
+    showSafeArea: false, // แสดงเส้น Safe Area บนมือถือหรือไม่
+    isPresentationMode: false, // โหมดพรีเซนต์คลีนๆ
+    customBrand: {
+        name: '',
+        iconDataUrl: '',
+        themeColor: '#2563eb'
+    },
+    autoPlayTimers: {},  // ตัวจับเวลาสำหรับโหมดเล่นสาธิตอัตโนมัติต่อ View
+    presets: {},         // ชุดหน้าจอโปรดที่บันทึกไว้
     deferredInstallPrompt: null, // เก็บ Prompt ติดตั้ง PWA ของเบราว์เซอร์จริง
-    views: {},         // จัดเก็บสถานะหน้าจอที่เปิดอยู่: { [vid]: { deviceKey, isLandscape, screenMode, ... } }
-    customDevices: {}, // รายการอุปกรณ์ที่ผู้ใช้เพิ่มขึ้นมาเอง
-    allDevices: {}     // อุปกรณ์ทั้งหมด (Default + Custom)
+    views: {},           // จัดเก็บสถานะหน้าจอที่เปิดอยู่: { [vid]: { deviceKey, isLandscape, screenMode, bodyColor, ... } }
+    customDevices: {},   // รายการอุปกรณ์ที่ผู้ใช้เพิ่มขึ้นมาเอง
+    allDevices: {}       // อุปกรณ์ทั้งหมด (Default + Custom)
 };
 
 // ==============================================================================
-// 3. ฟังก์ชันจัดการ LocalStorage (Storage Helpers)
+// 3. ฟังก์ชันจัดการ LocalStorage & Auto-Save (Storage Helpers)
 // ==============================================================================
 
 /**
@@ -181,6 +209,62 @@ const saveCustomDevicesToStorage = (devices) => {
     } catch (error) {
         console.error('ไม่สามารถบันทึกข้อมูลอุปกรณ์ลงใน LocalStorage:', error);
     }
+};
+
+/** โหลดการตั้งค่าแบรนด์แอปที่ผู้ใช้ปรับแต่งไว้ */
+const loadCustomBrand = () => {
+    try {
+        const raw = localStorage.getItem(BRAND_STORAGE_KEY);
+        if (!raw) return { name: '', iconDataUrl: '', themeColor: '#2563eb' };
+        const parsed = JSON.parse(raw);
+        return {
+            name: parsed.name || '',
+            iconDataUrl: parsed.iconDataUrl || '',
+            themeColor: parsed.themeColor || '#2563eb'
+        };
+    } catch (err) {
+        return { name: '', iconDataUrl: '', themeColor: '#2563eb' };
+    }
+};
+
+/** บันทึกการตั้งค่าแบรนด์แอปลง LocalStorage */
+const saveCustomBrand = (brand) => {
+    try {
+        localStorage.setItem(BRAND_STORAGE_KEY, JSON.stringify(brand));
+    } catch (err) {
+        console.warn('ไม่สามารถบันทึกข้อมูล Brand Studio:', err);
+    }
+};
+
+/** โหลดชุดหน้าจอโปรดที่บันทึกไว้ */
+const loadPresets = () => {
+    try {
+        const raw = localStorage.getItem(PRESETS_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+    } catch (err) {
+        return {};
+    }
+};
+
+/** บันทึกชุดหน้าจอโปรดลง LocalStorage */
+const savePresetsToStorage = (presets) => {
+    try {
+        localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
+    } catch (err) {}
+};
+
+let autoSaveTimer = null;
+
+/** บันทึกสถานะหน้าจอล่าสุดลง LocalStorage อัตโนมัติ (Debounce 300ms) */
+const scheduleAutoSave = () => {
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => {
+        try {
+            if (Object.keys(state.views).length === 0) return;
+            const snapshot = exportWorkspaceState(true);
+            localStorage.setItem(AUTO_WORKSPACE_KEY, JSON.stringify(snapshot));
+        } catch (err) {}
+    }, 300);
 };
 
 // ==============================================================================
@@ -241,13 +325,19 @@ const ICON_GRADIENTS = [
  */
 const resolveAppMeta = (rawUrl) => {
     const url = (rawUrl || '').trim();
+    const customName = (state.customBrand && state.customBrand.name || '').trim();
+    const customIcon = (state.customBrand && state.customBrand.iconDataUrl || '').trim();
+    const customTheme = (state.customBrand && state.customBrand.themeColor) || '';
+
     if (!url || url === 'demo.html' || url.endsWith('/demo.html')) {
+        const finalName = customName || 'SmartStore';
         return {
-            name: 'SmartStore',
+            name: finalName,
             domain: 'devsim.app/demo',
-            iconUrl: null,
-            letter: 'S',
-            gradient: 'from-blue-500 to-indigo-600'
+            iconUrl: customIcon || null,
+            letter: finalName.charAt(0).toUpperCase() || 'S',
+            gradient: 'from-blue-500 to-indigo-600',
+            themeColor: customTheme || '#2563eb'
         };
     }
 
@@ -270,7 +360,7 @@ const resolveAppMeta = (rawUrl) => {
             line: 'LINE'
         };
 
-        let appName = knownNames[rawLabel.toLowerCase()];
+        let appName = customName || knownNames[rawLabel.toLowerCase()];
         if (!appName) {
             const parts = rawLabel.split(/[-_.]+/).filter(Boolean);
             appName = parts.slice(0, 2).map((w) => {
@@ -288,22 +378,25 @@ const resolveAppMeta = (rawUrl) => {
         const gradient = ICON_GRADIENTS[hash % ICON_GRADIENTS.length];
         const letter = appName.replace(/[^A-Za-z0-9ก-ฮ]/g, '').charAt(0).toUpperCase() || 'W';
         const isLocal = cleanDomain === 'localhost' || cleanDomain === '127.0.0.1' || /^\d+\.\d+\./.test(cleanDomain);
-        const iconUrl = isLocal ? null : `https://www.google.com/s2/favicons?domain=${encodeURIComponent(cleanDomain)}&sz=128`;
+        const iconUrl = customIcon || (isLocal ? null : `https://www.google.com/s2/favicons?domain=${encodeURIComponent(cleanDomain)}&sz=128`);
 
         return {
             name: appName,
             domain: cleanDomain,
             iconUrl,
             letter,
-            gradient
+            gradient,
+            themeColor: customTheme || '#2563eb'
         };
     } catch (err) {
+        const finalName = customName || 'Web App';
         return {
-            name: 'Web App',
+            name: finalName,
             domain: url.slice(0, 28) || 'webapp.local',
-            iconUrl: null,
-            letter: 'W',
-            gradient: 'from-indigo-500 to-blue-600'
+            iconUrl: customIcon || null,
+            letter: finalName.charAt(0).toUpperCase() || 'W',
+            gradient: 'from-indigo-500 to-blue-600',
+            themeColor: customTheme || '#2563eb'
         };
     }
 };
@@ -316,13 +409,17 @@ const resolveAppMeta = (rawUrl) => {
  * @returns {string} HTML ของไอคอนแอป
  */
 const renderAppIconMarkup = (meta, sizeClass = 'w-14 h-14', extraClass = 'rounded-2xl') => {
-    const fallbackBadge = `<div class="app-icon-fallback w-full h-full bg-gradient-to-br ${meta.gradient} flex items-center justify-center text-white font-bold text-xl select-none">${escapeHtml(meta.letter)}</div>`;
+    const useCustomTheme = state.customBrand && state.customBrand.themeColor && !meta.iconUrl;
+    const inlineBg = useCustomTheme ? `style="background: linear-gradient(135deg, ${escapeHtml(meta.themeColor)}, #0f172a)"` : '';
+    const fallbackBadge = `<div class="app-icon-fallback w-full h-full bg-gradient-to-br ${meta.gradient} flex items-center justify-center text-white font-bold text-xl select-none" ${inlineBg}>${escapeHtml(meta.letter)}</div>`;
     if (!meta.iconUrl) {
         return `<div class="${sizeClass} ${extraClass} overflow-hidden shadow-lg relative shrink-0">${fallbackBadge}</div>`;
     }
+    const isDataUrl = meta.iconUrl.startsWith('data:');
+    const imgPadding = isDataUrl ? 'object-cover' : 'object-cover p-1.5';
     return `
         <div class="${sizeClass} ${extraClass} overflow-hidden shadow-lg relative shrink-0 bg-white flex items-center justify-center">
-            <img src="${escapeHtml(meta.iconUrl)}" alt="${escapeHtml(meta.name)}" class="app-icon-img w-full h-full object-cover p-1.5 rounded-2xl" referrerpolicy="no-referrer">
+            <img src="${escapeHtml(meta.iconUrl)}" alt="${escapeHtml(meta.name)}" class="app-icon-img w-full h-full ${imgPadding}" referrerpolicy="no-referrer">
             <div class="app-icon-fallback hidden w-full h-full bg-gradient-to-br ${meta.gradient} items-center justify-center text-white font-bold text-xl select-none">${escapeHtml(meta.letter)}</div>
         </div>
     `;
@@ -335,6 +432,7 @@ const renderAppIconMarkup = (meta, sizeClass = 'w-14 h-14', extraClass = 'rounde
 const bindAppIconFallbacks = (rootEl) => {
     if (!rootEl) return;
     rootEl.querySelectorAll('.app-icon-img').forEach((img) => {
+        if ((img.getAttribute('src') || '').startsWith('data:')) return;
         const swapToFallback = () => {
             const parent = img.parentElement;
             if (!parent) return;
@@ -370,42 +468,50 @@ const getDeviceOs = (config, width) => {
     return 'ios';
 };
 
-/** สร้าง HTML แถบสถานะด้านบน (Status Bar) เหมือน iOS / Android จริง 100% */
+/** สร้าง HTML แถบสถานะด้านบน (Status Bar) รองรับทั้ง Dark และ Light Mode ของ iOS & Android */
 const renderStatusBarHtml = (os, isCompact = false) => {
     const time = getCurrentTimeStr();
     const compactClass = isCompact ? 'os-statusbar-compact' : '';
+    const isLight = state.osTheme === 'light';
+
     if (os === 'android') {
+        const bgClass = isLight ? 'bg-[#f1f3f4] text-slate-900' : 'bg-[#1b1c1f] text-white';
+        const batBorder = isLight ? 'border-slate-700/80' : 'border-white/80';
+        const batFill = isLight ? 'bg-emerald-600' : 'bg-emerald-400';
         return `
-            <div class="os-statusbar os-statusbar-android ${compactClass} bg-[#1b1c1f] text-white text-[11px] font-medium">
+            <div class="os-statusbar os-statusbar-android ${compactClass} ${bgClass} text-[11px] font-medium">
                 <div class="flex items-center gap-1.5">
                     <span class="font-semibold tracking-tight js-live-clock">${time}</span>
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" class="text-white/80"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 002 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" class="opacity-75"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 002 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
                 </div>
                 <div class="flex items-center gap-1.5 text-[10px]">
                     <span class="font-semibold">5G</span>
                     <svg width="13" height="11" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="8" width="2.5" height="4" rx="0.5"/><rect x="5" y="5.5" width="2.5" height="6.5" rx="0.5"/><rect x="9" y="3" width="2.5" height="9" rx="0.5"/><rect x="13" y="0.5" width="2.5" height="11.5" rx="0.5"/></svg>
                     <svg width="13" height="11" viewBox="0 0 24 20" fill="currentColor"><path d="M12 18a2 2 0 100-4 2 2 0 000 4zm-4.95-4.95a7 7 0 019.9 0l1.41-1.41a9 9 0 00-12.72 0l1.41 1.41zm-3.54-3.54a12 12 0 0116.98 0l1.41-1.41a14 14 0 00-19.8 0l1.41 1.41z"/></svg>
-                    <span class="flex items-center gap-0.5 text-[10px] font-semibold"><span>95%</span><span class="inline-block w-4 h-2.5 border border-white/80 rounded-[2px] p-[1px]"><span class="block h-full w-full bg-emerald-400 rounded-[1px]"></span></span></span>
+                    <span class="flex items-center gap-0.5 text-[10px] font-semibold"><span>95%</span><span class="inline-block w-4 h-2.5 border ${batBorder} rounded-[2px] p-[1px]"><span class="block h-full w-full ${batFill} rounded-[1px]"></span></span></span>
                 </div>
             </div>
         `;
     }
+
+    const iosBg = isLight ? 'bg-[#f2f2f7] text-slate-950' : 'bg-[#121417] text-white';
+    const batTip = isLight ? 'bg-slate-900/50' : 'bg-white/60';
     return `
-        <div class="os-statusbar os-statusbar-ios ${compactClass} bg-[#121417] text-white text-[13px] font-semibold">
+        <div class="os-statusbar os-statusbar-ios ${compactClass} ${iosBg} text-[13px] font-semibold">
             <div class="flex items-center gap-1">
                 <span class="tracking-tight js-live-clock">${time}</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="opacity-90"><path d="M4.27 3L3 4.27l4.23 4.23C6.46 9.67 6 11.2 6 13v4l-2 2v1h13.73l2 2L21 20.73 4.27 3zM12 23c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-4c0-3.07-1.64-5.64-4.5-6.32V6c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68l7.5 7.5V17z"/></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="opacity-85"><path d="M4.27 3L3 4.27l4.23 4.23C6.46 9.67 6 11.2 6 13v4l-2 2v1h13.73l2 2L21 20.73 4.27 3zM12 23c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-4c0-3.07-1.64-5.64-4.5-6.32V6c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68l7.5 7.5V17z"/></svg>
             </div>
             <div class="flex items-center gap-1.5">
                 <svg width="14" height="11" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="8.5" width="2.4" height="3.5" rx="0.7"/><rect x="5" y="6" width="2.4" height="6" rx="0.7"/><rect x="9" y="3.5" width="2.4" height="8.5" rx="0.7"/><rect x="13" y="1" width="2.4" height="11" rx="0.7" opacity="0.35"/></svg>
                 <svg width="14" height="11" viewBox="0 0 24 20" fill="currentColor"><path d="M12 18a2 2 0 100-4 2 2 0 000 4zm-4.95-4.95a7 7 0 019.9 0l1.41-1.41a9 9 0 00-12.72 0l1.41 1.41zm-3.54-3.54a12 12 0 0116.98 0l1.41-1.41a14 14 0 00-19.8 0l1.41 1.41z"/></svg>
-                <span class="inline-flex items-center"><span class="px-1.5 py-[1px] rounded-[5px] bg-[#facc15] text-slate-950 text-[10px] font-extrabold leading-tight tracking-tight">95</span><span class="w-[2px] h-1.5 bg-white/60 rounded-r ml-[1px]"></span></span>
+                <span class="inline-flex items-center"><span class="px-1.5 py-[1px] rounded-[5px] bg-[#facc15] text-slate-950 text-[10px] font-extrabold leading-tight tracking-tight">95</span><span class="w-[2px] h-1.5 ${batTip} rounded-r ml-[1px]"></span></span>
             </div>
         </div>
     `;
 };
 
-/** สร้าง HTML แถบเบราว์เซอร์ (Safari iOS แบบ Floating Pill เหมือนจริง 100% และ Chrome บน Android) */
+/** สร้าง HTML แถบเบราว์เซอร์ (Safari iOS & Chrome Android รองรับทั้ง Dark/Light Mode) */
 const renderBrowserBars = (vid, os, meta) => {
     const topEl = document.getElementById(`android-browser-bar-${vid}`);
     const bottomEl = document.getElementById(`ios-browser-bar-${vid}`);
@@ -413,6 +519,7 @@ const renderBrowserBars = (vid, os, meta) => {
 
     const currentView = state.views[vid];
     const showBrowser = currentView && currentView.screenMode === 'browser' && os !== 'desktop';
+    const isLight = state.osTheme === 'light';
 
     if (!showBrowser) {
         topEl.classList.add('hidden');
@@ -423,55 +530,63 @@ const renderBrowserBars = (vid, os, meta) => {
     if (os === 'android') {
         bottomEl.classList.add('hidden');
         topEl.classList.remove('hidden');
+        const barBg = isLight ? 'bg-[#f1f3f4] border-black/10 text-slate-800' : 'bg-[#1b1c1f] border-white/10 text-[#e3e3e3]';
+        const pillBg = isLight ? 'bg-white hover:bg-gray-50 border border-black/10 text-slate-900' : 'bg-[#2b2d30] hover:bg-[#35373b] text-[#e3e3e3]';
+        const iconMuted = isLight ? 'text-slate-600' : 'text-[#c4c7c5]';
+        const tabBorder = isLight ? 'border-slate-700 text-slate-800' : 'border-[#c4c7c5] text-[#e3e3e3]';
         topEl.innerHTML = `
-            <div class="bg-[#1b1c1f] border-b border-white/10 px-2.5 py-2 flex items-center gap-2 text-[#e3e3e3] select-none">
-                <button type="button" data-action="go-home" class="p-1 rounded-full hover:bg-white/10 text-[#c4c7c5]" title="หน้าแรก / กลับหน้าจอหลัก">
+            <div class="${barBg} border-b px-2.5 py-2 flex items-center gap-2 select-none">
+                <button type="button" data-action="go-home" class="p-1 rounded-full hover:bg-black/10 ${iconMuted}" title="หน้าแรก / กลับหน้าจอหลัก">
                     <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
                 </button>
-                <button type="button" data-action="focus-url" class="flex-1 bg-[#2b2d30] hover:bg-[#35373b] rounded-full px-3 py-1.5 flex items-center gap-2 min-w-0 text-left transition-colors" title="คลิกเพื่อเปลี่ยน URL เว็บที่แถบด้านบน">
-                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" class="text-[#c4c7c5] shrink-0"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-                    <span class="text-[12px] text-[#e3e3e3] truncate font-normal">${escapeHtml(meta.domain)}</span>
+                <button type="button" data-action="focus-url" class="flex-1 ${pillBg} rounded-full px-3 py-1.5 flex items-center gap-2 min-w-0 text-left transition-colors" title="คลิกเพื่อเปลี่ยน URL เว็บที่แถบด้านบน">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" class="${iconMuted} shrink-0"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                    <span class="text-[12px] truncate font-normal">${escapeHtml(meta.domain)}</span>
                 </button>
-                <button type="button" data-action="reload-view" class="p-1 rounded-full hover:bg-white/10 text-[#c4c7c5] shrink-0" title="โหลดหน้านี้ซ้ำ">
+                <button type="button" data-action="reload-view" class="p-1 rounded-full hover:bg-black/10 ${iconMuted} shrink-0" title="โหลดหน้านี้ซ้ำ">
                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
                 </button>
-                <span class="w-[18px] h-[18px] rounded-[5px] border-[1.7px] border-[#c4c7c5] text-[10px] font-bold flex items-center justify-center text-[#e3e3e3] shrink-0">1</span>
-                <button type="button" data-action="install-demo" class="relative p-1 rounded-full hover:bg-white/10 text-[#e3e3e3] shrink-0 ring-1 ring-[#a8c7fa]/60 bg-[#a8c7fa]/15 animate-pulse" title="เมนู Chrome (⋮) - กดเพื่อเพิ่มลงหน้าจอหลัก">
+                <span class="w-[18px] h-[18px] rounded-[5px] border-[1.7px] ${tabBorder} text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+                <button type="button" data-action="install-demo" class="relative p-1 rounded-full hover:bg-black/10 shrink-0 ring-1 ring-blue-500/60 bg-blue-500/15 animate-pulse" title="เมนู Chrome (⋮) - กดเพื่อเพิ่มลงหน้าจอหลัก">
                     <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
                 </button>
             </div>
         `;
     } else {
-        // iOS Safari Dark Floating Glass UI (เหมือนรูป iPhone จริง 100%)
         topEl.classList.remove('hidden');
         bottomEl.classList.remove('hidden');
+        const outerBg = isLight ? 'bg-[#f2f2f7]' : 'bg-[#121417]';
+        const pillBg = isLight ? 'bg-white border-black/10 text-slate-900 shadow-sm' : 'bg-[#2c2c2e] border-white/10 text-white shadow-inner';
+        const bottomOuter = isLight ? 'bg-[#f2f2f7]/95' : 'bg-[#121417]/95';
+        const bottomPill = isLight ? 'bg-white/95 border-black/10 text-slate-800 shadow-lg' : 'bg-[#2c2c2e]/95 border-white/10 text-white shadow-xl';
+        const shareBtn = isLight ? 'bg-blue-500/15 text-blue-600 ring-blue-500/50' : 'bg-blue-500/20 text-blue-300 ring-blue-400/50';
         topEl.innerHTML = `
-            <div class="bg-[#121417] px-3 pt-1 pb-2 select-none">
-                <div class="bg-[#2c2c2e] border border-white/10 rounded-full px-3.5 py-2 flex items-center justify-between gap-2 shadow-inner">
-                    <button type="button" data-action="install-demo" class="text-gray-200 hover:text-white p-0.5" title="เมนูหน้าเว็บ">
+            <div class="${outerBg} px-3 pt-1 pb-2 select-none">
+                <div class="${pillBg} border rounded-full px-3.5 py-2 flex items-center justify-between gap-2">
+                    <button type="button" data-action="install-demo" class="opacity-80 hover:opacity-100 p-0.5" title="เมนูหน้าเว็บ">
                         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h16"/></svg>
                     </button>
-                    <button type="button" data-action="focus-url" class="flex-1 text-center text-[13px] font-semibold text-white truncate px-2 hover:text-blue-300 transition-colors" title="คลิกเพื่อเปลี่ยน URL เว็บไซต์">
+                    <button type="button" data-action="focus-url" class="flex-1 text-center text-[13px] font-semibold truncate px-2 hover:text-blue-500 transition-colors" title="คลิกเพื่อเปลี่ยน URL เว็บไซต์">
                         ${escapeHtml(meta.domain)}
                     </button>
-                    <button type="button" data-action="reload-view" class="text-gray-200 hover:text-white p-0.5" title="โหลดซ้ำ">
+                    <button type="button" data-action="reload-view" class="opacity-80 hover:opacity-100 p-0.5" title="โหลดซ้ำ">
                         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
                     </button>
                 </div>
             </div>
         `;
         bottomEl.innerHTML = `
-            <div class="bg-[#121417]/95 backdrop-blur-xl px-4 pt-1.5 pb-1 select-none">
-                <div class="bg-[#2c2c2e]/95 border border-white/10 rounded-full px-5 py-2 flex items-center justify-between text-white shadow-xl">
+            <div class="${bottomOuter} backdrop-blur-xl px-4 pt-1.5 pb-1 select-none">
+                <div class="${bottomPill} border rounded-full px-5 py-2 flex items-center justify-between">
                     <span class="opacity-35 text-lg leading-none">‹</span>
                     <span class="opacity-35 text-lg leading-none">›</span>
-                    <button type="button" data-action="install-demo" class="relative p-1.5 -my-1 rounded-full bg-blue-500/20 text-blue-300 hover:bg-blue-500/35 hover:text-white transition-all ring-1 ring-blue-400/50 animate-pulse" title="กดแชร์ (⎙) เพื่อสาธิตวิธีเพิ่มไปยังหน้าจอโฮม">
+                    <button type="button" data-action="install-demo" class="relative p-1.5 -my-1 rounded-full ${shareBtn} transition-all ring-1 animate-pulse" title="กดแชร์ (⎙) เพื่อสาธิตวิธีเพิ่มไปยังหน้าจอโฮม">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15V3m0 0l-4 4m4-4l4 4"/><path d="M4 13v6a2 2 0 002 2h12a2 2 0 002-2v-6"/></svg>
                     </button>
-                    <button type="button" data-action="go-home" class="text-gray-200 hover:text-white p-0.5" title="ที่คั่นหน้า / หน้าจอโฮม">
+                    <button type="button" data-action="go-home" class="opacity-80 hover:opacity-100 p-0.5" title="ที่คั่นหน้า / หน้าจอโฮม">
                         <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v14a2 2 0 00-2-2H4a2 2 0 00-2 2V6z"/><path d="M22 6a2 2 0 00-2-2h-6a2 2 0 00-2 2v14a2 2 0 012-2h6a2 2 0 012 2V6z"/></svg>
                     </button>
-                    <span class="text-gray-200 opacity-85 p-0.5">
+                    <span class="opacity-80 p-0.5">
                         <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2h-2"/></svg>
                     </span>
                 </div>
@@ -489,24 +604,27 @@ const renderBottomNav = (vid, os) => {
         return;
     }
     navEl.classList.remove('hidden');
+    const isLight = state.osTheme === 'light';
 
     if (os === 'android') {
-        navEl.className = 'os-bottom-nav bg-[#0d0e11] h-8 px-10 justify-around text-gray-400/80';
+        navEl.className = `os-bottom-nav ${isLight ? 'bg-[#f8f9fa] text-slate-600 border-t border-black/5' : 'bg-[#0d0e11] text-gray-400/80'} h-8 px-10 justify-around`;
         navEl.innerHTML = `
-            <button type="button" data-action="switch-app" class="px-4 py-1 hover:text-white transition-colors" title="แอปล่าสุด / โหมดแอป">
+            <button type="button" data-action="switch-app" class="px-4 py-1 hover:opacity-100 opacity-75 transition-opacity" title="แอปล่าสุด / โหมดแอป">
                 <svg width="13" height="13" fill="currentColor" viewBox="0 0 24 24"><rect x="4" y="4" width="2.2" height="16" rx="1"/><rect x="10.9" y="4" width="2.2" height="16" rx="1"/><rect x="17.8" y="4" width="2.2" height="16" rx="1"/></svg>
             </button>
-            <button type="button" data-action="go-home" class="px-5 py-1 hover:text-white transition-colors" title="กลับหน้าจอหลัก Android (Home)">
+            <button type="button" data-action="go-home" class="px-5 py-1 hover:opacity-100 opacity-75 transition-opacity" title="กลับหน้าจอหลัก Android (Home)">
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="4"/></svg>
             </button>
-            <button type="button" data-action="go-home" class="px-4 py-1 hover:text-white transition-colors" title="ย้อนกลับ / โฮม">
+            <button type="button" data-action="go-home" class="px-4 py-1 hover:opacity-100 opacity-75 transition-opacity" title="ย้อนกลับ / โฮม">
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
         `;
     } else {
-        navEl.className = 'os-bottom-nav bg-[#121417] h-5';
+        const bgClass = isLight ? 'bg-[#f2f2f7]' : 'bg-[#121417]';
+        const pillClass = isLight ? 'bg-slate-900/80 hover:bg-slate-900' : 'bg-white/85 hover:bg-white';
+        navEl.className = `os-bottom-nav ${bgClass} h-5`;
         navEl.innerHTML = `
-            <button type="button" data-action="go-home" class="w-32 h-1 rounded-full bg-white/85 hover:bg-white transition-colors" title="แตะเพื่อกลับหน้าจอโฮม iPhone"></button>
+            <button type="button" data-action="go-home" class="w-32 h-1 rounded-full ${pillClass} transition-colors" title="แตะเพื่อกลับหน้าจอโฮม iPhone"></button>
         `;
     }
 };
@@ -689,29 +807,33 @@ const openInstallWalkthrough = (vid, step = 1) => {
     if (os === 'desktop') return;
 
     const meta = resolveAppMeta(state.globalUrl);
+    const isLight = state.osTheme === 'light';
     overlay.classList.remove('hidden');
 
     if (os === 'ios') {
+        const sheetBg = isLight ? 'bg-[#f2f2f7]/95 text-slate-900 border-black/10' : 'bg-[#232325]/95 text-white border-white/15';
+        const cardBg = isLight ? 'bg-white text-slate-900 divide-black/10' : 'bg-[#2c2c2e] text-white divide-white/10';
+        const subText = isLight ? 'text-slate-500' : 'text-gray-300';
+        const pillBg = isLight ? 'bg-black/10 text-slate-800' : 'bg-white/15 text-white';
+        const circleBg = isLight ? 'bg-black/10 text-slate-700' : 'bg-white/15 text-white';
+
         if (step === 1) {
-            // ขั้นที่ 1: เหมือนรูป iPhone Share Sheet (มีตัวเลือก > รายชื่อ LINE, AirDrop, ข้อความ, LINE, โน้ต, คัดลอก, ดูเพิ่มเติม)
             overlay.innerHTML = `
-                <div class="absolute inset-0 bg-black/50 backdrop-blur-[3px] flex flex-col justify-end">
-                    <div class="animate-sheet-up bg-[#232325]/95 backdrop-blur-2xl text-white rounded-t-[28px] border-t border-white/15 px-4 pt-3 pb-4 space-y-3.5 shadow-2xl">
-                        <!-- Header: App Icon + Name + Domain + ตัวเลือก > + Close X -->
+                <div data-action="close-install" class="absolute inset-0 bg-black/45 backdrop-blur-[3px] flex flex-col justify-end">
+                    <div data-action="noop" class="animate-sheet-up ${sheetBg} backdrop-blur-2xl rounded-t-[28px] border-t px-4 pt-3 pb-4 space-y-3.5 shadow-2xl">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex items-center gap-3 min-w-0">
                                 ${renderAppIconMarkup(meta, 'w-12 h-12', 'rounded-xl')}
                                 <div class="min-w-0 space-y-1">
-                                    <div class="text-sm font-bold text-white truncate">${escapeHtml(meta.name)}</div>
-                                    <div class="text-[11px] text-gray-300 truncate">${escapeHtml(meta.domain)}</div>
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-medium text-white">ตัวเลือก ›</span>
+                                    <div class="text-sm font-bold truncate">${escapeHtml(meta.name)}</div>
+                                    <div class="text-[11px] ${subText} truncate">${escapeHtml(meta.domain)}</div>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${pillBg} text-[11px] font-medium">ตัวเลือก ›</span>
                                 </div>
                             </div>
-                            <button type="button" data-action="close-install" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-sm shrink-0">✕</button>
+                            <button type="button" data-action="close-install" class="w-8 h-8 rounded-full ${pillBg} hover:opacity-80 flex items-center justify-center text-sm shrink-0">✕</button>
                         </div>
 
-                        <!-- Contacts Row with LINE badges -->
-                        <div class="grid grid-cols-4 gap-2 pt-1 text-center text-[10px] text-gray-200">
+                        <div class="grid grid-cols-4 gap-2 pt-1 text-center text-[10px]">
                             ${[
                                 { label: 'ฝ่ายบริหาร', bg: 'bg-rose-400', init: 'ภ' },
                                 { label: 'รอง ผอ.', bg: 'bg-sky-400', init: 'ส' },
@@ -721,74 +843,67 @@ const openInstallWalkthrough = (vid, step = 1) => {
                                 <div class="flex flex-col items-center gap-1">
                                     <div class="relative w-11 h-11 rounded-full ${c.bg} text-slate-900 font-bold flex items-center justify-center text-sm shadow">
                                         ${c.init}
-                                        <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#06c755] text-white text-[7px] font-extrabold flex items-center justify-center border border-[#232325]">L</span>
+                                        <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#06c755] text-white text-[7px] font-extrabold flex items-center justify-center border border-white/80">L</span>
                                     </div>
                                     <span class="truncate max-w-[68px]">${c.label}</span>
                                 </div>
                             `).join('')}
                         </div>
 
-                        <!-- Apps Strip -->
-                        <div class="grid grid-cols-4 gap-2 text-center text-[10px] text-gray-200 border-t border-white/10 pt-3">
-                            <div class="flex flex-col items-center gap-1"><div class="w-11 h-11 rounded-xl bg-gradient-to-b from-sky-400 to-blue-600 flex items-center justify-center text-lg shadow">📡</div><span>AirDrop</span></div>
-                            <div class="flex flex-col items-center gap-1"><div class="w-11 h-11 rounded-xl bg-gradient-to-b from-emerald-400 to-green-600 flex items-center justify-center text-lg shadow">💬</div><span>ข้อความ</span></div>
-                            <div class="flex flex-col items-center gap-1"><div class="w-11 h-11 rounded-xl bg-[#06c755] flex items-center justify-center font-extrabold text-xs shadow">LINE</div><span>LINE</span></div>
+                        <div class="grid grid-cols-4 gap-2 text-center text-[10px] border-t ${isLight ? 'border-black/10' : 'border-white/10'} pt-3">
+                            <div class="flex flex-col items-center gap-1"><div class="w-11 h-11 rounded-xl bg-gradient-to-b from-sky-400 to-blue-600 text-white flex items-center justify-center text-lg shadow">📡</div><span>AirDrop</span></div>
+                            <div class="flex flex-col items-center gap-1"><div class="w-11 h-11 rounded-xl bg-gradient-to-b from-emerald-400 to-green-600 text-white flex items-center justify-center text-lg shadow">💬</div><span>ข้อความ</span></div>
+                            <div class="flex flex-col items-center gap-1"><div class="w-11 h-11 rounded-xl bg-[#06c755] text-white flex items-center justify-center font-extrabold text-xs shadow">LINE</div><span>LINE</span></div>
                             <div class="flex flex-col items-center gap-1"><div class="w-11 h-11 rounded-xl bg-white overflow-hidden flex flex-col shadow"><div class="h-2.5 bg-amber-400 w-full"></div></div><span>โน้ต</span></div>
                         </div>
 
-                        <!-- Bottom 4 Circular Quick Actions (กด "ดูเพิ่มเติม" เพื่อเลื่อนไปหา เพิ่มไปยังหน้าจอโฮม) -->
-                        <div class="grid grid-cols-4 gap-2 text-center text-[10px] text-gray-200 border-t border-white/10 pt-3">
-                            <div class="flex flex-col items-center gap-1 opacity-75"><div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center text-base">❐</div><span>คัดลอก</span></div>
-                            <div class="flex flex-col items-center gap-1 opacity-75"><div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center text-base">🔖</div><span>ที่คั่นหน้า</span></div>
-                            <div class="flex flex-col items-center gap-1 opacity-75"><div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center text-base">👓</div><span>รายการอ่าน</span></div>
+                        <div class="grid grid-cols-4 gap-2 text-center text-[10px] border-t ${isLight ? 'border-black/10' : 'border-white/10'} pt-3">
+                            <div class="flex flex-col items-center gap-1 opacity-75"><div class="w-11 h-11 rounded-full ${circleBg} flex items-center justify-center text-base">❐</div><span>คัดลอก</span></div>
+                            <div class="flex flex-col items-center gap-1 opacity-75"><div class="w-11 h-11 rounded-full ${circleBg} flex items-center justify-center text-base">🔖</div><span>ที่คั่นหน้า</span></div>
+                            <div class="flex flex-col items-center gap-1 opacity-75"><div class="w-11 h-11 rounded-full ${circleBg} flex items-center justify-center text-base">👓</div><span>รายการอ่าน</span></div>
                             <button type="button" data-action="install-step-2" class="flex flex-col items-center gap-1 group">
-                                <div class="w-11 h-11 rounded-full bg-blue-500/35 ring-2 ring-blue-400 text-white flex items-center justify-center text-base animate-pulse group-hover:bg-blue-500">⌄</div>
-                                <span class="text-blue-300 font-semibold">ดูเพิ่มเติม</span>
+                                <div class="w-11 h-11 rounded-full bg-blue-500/25 ring-2 ring-blue-500 text-blue-500 flex items-center justify-center text-base animate-pulse group-hover:bg-blue-500 group-hover:text-white">⌄</div>
+                                <span class="text-blue-500 font-semibold">ดูเพิ่มเติม</span>
                             </button>
                         </div>
                     </div>
                 </div>
             `;
         } else if (step === 2) {
-            // ขั้นที่ 2: เหมือนรูป iPhone Share Sheet ตอนเลื่อนลง (มีรายการ "เพิ่มไปยังหน้าจอโฮม")
             overlay.innerHTML = `
-                <div class="absolute inset-0 bg-black/55 backdrop-blur-[3px] flex flex-col justify-end">
-                    <div class="animate-sheet-up bg-[#1c1c1e]/95 backdrop-blur-2xl text-white rounded-t-[28px] border-t border-white/15 px-4 pt-3 pb-4 space-y-2.5 shadow-2xl max-h-[92%] overflow-y-auto">
-                        <!-- Header -->
+                <div data-action="close-install" class="absolute inset-0 bg-black/50 backdrop-blur-[3px] flex flex-col justify-end">
+                    <div data-action="noop" class="animate-sheet-up ${sheetBg} backdrop-blur-2xl rounded-t-[28px] border-t px-4 pt-3 pb-4 space-y-2.5 shadow-2xl max-h-[92%] overflow-y-auto">
                         <div class="flex items-start justify-between gap-2 pb-1">
                             <div class="flex items-center gap-3 min-w-0">
                                 ${renderAppIconMarkup(meta, 'w-11 h-11', 'rounded-xl')}
                                 <div class="min-w-0">
-                                    <div class="text-sm font-bold text-white truncate">${escapeHtml(meta.name)}</div>
-                                    <div class="text-[11px] text-gray-300 truncate">${escapeHtml(meta.domain)}</div>
+                                    <div class="text-sm font-bold truncate">${escapeHtml(meta.name)}</div>
+                                    <div class="text-[11px] ${subText} truncate">${escapeHtml(meta.domain)}</div>
                                 </div>
                             </div>
-                            <button type="button" data-action="close-install" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-sm shrink-0">✕</button>
+                            <button type="button" data-action="close-install" class="w-8 h-8 rounded-full ${pillBg} hover:opacity-80 flex items-center justify-center text-sm shrink-0">✕</button>
                         </div>
 
-                        <!-- Dimmed top icons -->
-                        <div class="grid grid-cols-4 gap-2 text-center text-[10px] text-gray-400 pb-1">
+                        <div class="grid grid-cols-4 gap-2 text-center text-[10px] ${subText} pb-1">
                             <div>คัดลอก</div><div>ที่คั่นหน้า</div><div>รายการอ่าน</div>
-                            <button type="button" data-action="install-demo" class="text-gray-300 hover:text-white">ดูน้อยลง ⌃</button>
+                            <button type="button" data-action="install-demo" class="hover:opacity-80">ดูน้อยลง ⌃</button>
                         </div>
 
-                        <!-- Grouped Card 1 (เหมือน iPhone 100%) -->
-                        <div class="bg-[#2c2c2e] rounded-2xl divide-y divide-white/10 overflow-hidden text-[12px]">
+                        <div class="${cardBg} rounded-2xl divide-y overflow-hidden text-[12px] shadow-sm">
                             <div class="px-3.5 py-2.5 flex items-center gap-3 opacity-80"><span>📖</span><span>เพิ่มที่คั่นหน้าไปยัง...</span></div>
                             <div class="px-3.5 py-2.5 flex items-center gap-3 opacity-80"><span>☆</span><span>เพิ่มไปยังรายการโปรด</span></div>
                             <div class="px-3.5 py-2.5 flex items-center gap-3 opacity-80"><span>📝</span><span>เพิ่มไปยังโน้ตด่วน</span></div>
                             <div class="px-3.5 py-2.5 flex items-center gap-3 opacity-80"><span>🔍</span><span>ค้นหาในหน้า</span></div>
-                            <button type="button" data-action="install-step-3" class="w-full px-3.5 py-3 flex items-center justify-between bg-blue-600/30 hover:bg-blue-600/45 text-white font-semibold transition-colors">
+                            <button type="button" data-action="install-step-3" class="w-full px-3.5 py-3 flex items-center justify-between bg-blue-500/20 hover:bg-blue-500/30 font-semibold transition-colors">
                                 <span class="flex items-center gap-3">
                                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
                                     <span>เพิ่มไปยังหน้าจอโฮม</span>
                                 </span>
-                                <span class="px-2 py-0.5 rounded-full bg-blue-500 text-white text-[10px] animate-pulse">แตะตรงนี้</span>
+                                <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] animate-pulse">แตะตรงนี้</span>
                             </button>
                         </div>
 
-                        <!-- Grouped Card 2 -->
-                        <div class="bg-[#2c2c2e] rounded-2xl divide-y divide-white/10 overflow-hidden text-[12px] opacity-85">
+                        <div class="${cardBg} rounded-2xl divide-y overflow-hidden text-[12px] opacity-90 shadow-sm">
                             <div class="px-3.5 py-2.5 flex items-center gap-3"><span>Ⓐ</span><span>ทำเครื่องหมาย</span></div>
                             <div class="px-3.5 py-2.5 flex items-center gap-3"><span>🖨️</span><span>พิมพ์</span></div>
                             <div class="px-3.5 py-2.5 flex items-center gap-3"><span>◉</span><span>เปิดใน Chrome</span></div>
@@ -797,47 +912,50 @@ const openInstallWalkthrough = (vid, step = 1) => {
                 </div>
             `;
         } else {
-            // ขั้นที่ 3: หน้าจอยืนยัน "เพิ่มไปยังหน้าจอโฮม"
             overlay.innerHTML = `
-                <div class="absolute inset-0 bg-black/60 backdrop-blur-[3px] flex flex-col justify-end">
-                    <div class="animate-sheet-up bg-[#1c1c1e] text-white rounded-t-[28px] border-t border-white/15 p-4 space-y-4 shadow-2xl">
+                <div data-action="close-install" class="absolute inset-0 bg-black/55 backdrop-blur-[3px] flex flex-col justify-end">
+                    <div data-action="noop" class="animate-sheet-up ${sheetBg} rounded-t-[28px] border-t p-4 space-y-4 shadow-2xl">
                         <div class="flex items-center justify-between">
-                            <button type="button" data-action="close-install" class="px-3 py-1 rounded-full bg-white/10 text-xs text-gray-200 hover:bg-white/20">ยกเลิก</button>
+                            <button type="button" data-action="close-install" class="px-3 py-1 rounded-full ${pillBg} text-xs hover:opacity-80">ยกเลิก</button>
                             <span class="text-xs font-semibold">เพิ่มไปยังหน้าจอโฮม</span>
                             <button type="button" data-action="install-confirm" class="px-3.5 py-1 rounded-full bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow animate-pulse">เพิ่ม</button>
                         </div>
 
-                        <div class="bg-[#2c2c2e] rounded-2xl p-3.5 flex items-center gap-3">
+                        <div class="${cardBg} rounded-2xl p-3.5 flex items-center gap-3 shadow-sm">
                             ${renderAppIconMarkup(meta, 'w-14 h-14', 'rounded-2xl')}
                             <div class="flex-1 min-w-0 space-y-1">
-                                <div class="text-sm font-semibold text-white truncate">${escapeHtml(meta.name)}</div>
-                                <div class="text-[11px] text-gray-400 truncate font-mono">https://${escapeHtml(meta.domain)}</div>
+                                <div class="text-sm font-semibold truncate">${escapeHtml(meta.name)}</div>
+                                <div class="text-[11px] ${subText} truncate font-mono">https://${escapeHtml(meta.domain)}</div>
                             </div>
                         </div>
 
-                        <p class="text-[11px] text-gray-400 leading-relaxed text-center pb-2">
-                            เมื่อกดปุ่ม <b class="text-white">"เพิ่ม"</b> ระบบจะสร้างไอคอนแอปบนหน้าจอโฮมของ iPhone และเปิดใช้งานได้แบบเต็มจอไม่มีแถบ Safari
+                        <p class="text-[11px] ${subText} leading-relaxed text-center pb-2">
+                            เมื่อกดปุ่ม <b>"เพิ่ม"</b> ระบบจะสร้างไอคอนแอปบนหน้าจอโฮมของ iPhone และเปิดใช้งานได้แบบเต็มจอไม่มีแถบ Safari
                         </p>
                     </div>
                 </div>
             `;
         }
     } else {
-        // Android Chrome Real Overflow Menu (⋮) & Material You Install Dialog (เหมือน Chrome Android จริง 100%)
+        const menuSurface = isLight ? 'bg-white text-slate-900 border-black/10' : 'bg-[#282a2e] text-[#e3e3e3] border-white/10';
+        const menuIcon = isLight ? 'text-slate-600 border-black/10' : 'text-[#c4c7c5] border-white/10';
+        const hlRow = isLight ? 'bg-blue-50 hover:bg-blue-100 text-blue-700' : 'bg-[#a8c7fa]/15 hover:bg-[#a8c7fa]/25 text-[#a8c7fa]';
+        const hlBadge = isLight ? 'bg-blue-600 text-white' : 'bg-[#a8c7fa] text-[#062e6f]';
+        const dialogCard = isLight ? 'bg-[#eceef5] text-slate-900 border-black/10' : 'bg-[#282a2e] text-[#e3e3e3] border-white/10';
+        const innerCard = isLight ? 'bg-white border-black/5' : 'bg-[#1e2024] border-white/5';
+
         if (step === 1) {
             overlay.innerHTML = `
                 <div data-action="close-install" class="absolute inset-0 bg-black/35 flex flex-col items-end justify-start p-2">
-                    <div data-action="noop" class="animate-sheet-up w-[258px] bg-[#282a2e] text-[#e3e3e3] rounded-2xl border border-white/10 shadow-2xl overflow-hidden text-[13px]">
-                        <!-- Top 5 Action Icons Bar (เหมือน Chrome Android จริง) -->
-                        <div class="grid grid-cols-5 items-center py-2.5 px-2 border-b border-white/10 text-[#c4c7c5]">
+                    <div data-action="noop" class="animate-sheet-up w-[258px] ${menuSurface} rounded-2xl border shadow-2xl overflow-hidden text-[13px]">
+                        <div class="grid grid-cols-5 items-center py-2.5 px-2 border-b ${menuIcon}">
                             <span class="flex justify-center opacity-40"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
-                            <span class="flex justify-center hover:text-white"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
-                            <span class="flex justify-center hover:text-white"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span>
-                            <span class="flex justify-center hover:text-white"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
-                            <button type="button" data-action="reload-view" class="flex justify-center hover:text-white" title="รีเฟรชหน้าเว็บ"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+                            <span class="flex justify-center"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+                            <span class="flex justify-center"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span>
+                            <span class="flex justify-center"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+                            <button type="button" data-action="reload-view" class="flex justify-center" title="รีเฟรชหน้าเว็บ"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
                         </div>
 
-                        <!-- Chrome Menu Items (Monochrome Vector Icons แบบ Android Chrome แท้) -->
                         <div class="py-1.5 max-h-[430px] overflow-y-auto">
                             <div class="px-4 py-2.5 flex items-center gap-3.5 opacity-80">
                                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
@@ -863,12 +981,12 @@ const openInstallWalkthrough = (vid, step = 1) => {
                                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
                                 <span>ค้นหาในหน้าเว็บ</span>
                             </div>
-                            <button type="button" data-action="install-step-2" class="w-full px-4 py-2.5 flex items-center justify-between bg-[#a8c7fa]/15 hover:bg-[#a8c7fa]/25 text-[#a8c7fa] font-medium transition-colors border-y border-white/5">
+                            <button type="button" data-action="install-step-2" class="w-full px-4 py-2.5 flex items-center justify-between ${hlRow} font-medium transition-colors border-y ${isLight ? 'border-black/5' : 'border-white/5'}">
                                 <span class="flex items-center gap-3.5">
                                     <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5"/></svg>
                                     <span>เพิ่มลงในหน้าจอหลัก</span>
                                 </span>
-                                <span class="px-2 py-0.5 rounded-full bg-[#a8c7fa] text-[#062e6f] text-[10px] font-bold animate-pulse">แตะ</span>
+                                <span class="px-2 py-0.5 rounded-full ${hlBadge} text-[10px] font-bold animate-pulse">แตะ</span>
                             </button>
                             <div class="px-4 py-2.5 flex items-center justify-between opacity-80">
                                 <span class="flex items-center gap-3.5">
@@ -886,24 +1004,23 @@ const openInstallWalkthrough = (vid, step = 1) => {
                 </div>
             `;
         } else {
-            // Material You Dialog "ติดตั้งแอป / เพิ่มลงในหน้าจอหลัก" ของ Android Chrome
             overlay.innerHTML = `
                 <div data-action="close-install" class="absolute inset-0 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-5">
-                    <div data-action="noop" class="animate-app-in bg-[#282a2e] text-[#e3e3e3] rounded-[28px] border border-white/10 p-5 space-y-4 shadow-2xl w-full max-w-[300px]">
-                        <div class="text-lg font-medium text-white">ติดตั้งแอป</div>
-                        <div class="flex items-center gap-3.5 bg-[#1e2024] rounded-2xl p-3 border border-white/5">
+                    <div data-action="noop" class="animate-app-in ${dialogCard} rounded-[28px] border p-5 space-y-4 shadow-2xl w-full max-w-[300px]">
+                        <div class="text-lg font-medium">ติดตั้งแอป</div>
+                        <div class="flex items-center gap-3.5 ${innerCard} rounded-2xl p-3 border">
                             ${renderAppIconMarkup(meta, 'w-12 h-12', 'rounded-xl')}
                             <div class="min-w-0">
-                                <div class="text-sm font-semibold text-white truncate">${escapeHtml(meta.name)}</div>
-                                <div class="text-[11px] text-[#c4c7c5] truncate font-mono">${escapeHtml(meta.domain)}</div>
+                                <div class="text-sm font-semibold truncate">${escapeHtml(meta.name)}</div>
+                                <div class="text-[11px] opacity-70 truncate font-mono">${escapeHtml(meta.domain)}</div>
                             </div>
                         </div>
-                        <p class="text-[12px] text-[#c4c7c5] leading-relaxed">
+                        <p class="text-[12px] opacity-80 leading-relaxed">
                             จะเพิ่มไอคอนแอปลงในหน้าจอหลักของ Android และเปิดใช้งานแบบเต็มหน้าจอเหมือนแอปในเครื่อง
                         </p>
                         <div class="flex justify-end gap-2 pt-1">
-                            <button type="button" data-action="close-install" class="px-4 py-2 rounded-full text-xs font-medium text-[#a8c7fa] hover:bg-[#a8c7fa]/10 transition-colors">ยกเลิก</button>
-                            <button type="button" data-action="install-confirm" class="px-5 py-2 rounded-full bg-[#a8c7fa] hover:bg-[#d3e3fd] text-[#062e6f] text-xs font-semibold shadow-md animate-pulse transition-colors">ติดตั้ง</button>
+                            <button type="button" data-action="close-install" class="px-4 py-2 rounded-full text-xs font-medium ${isLight ? 'text-blue-600 hover:bg-blue-50' : 'text-[#a8c7fa] hover:bg-[#a8c7fa]/10'} transition-colors">ยกเลิก</button>
+                            <button type="button" data-action="install-confirm" class="px-5 py-2 rounded-full ${hlBadge} text-xs font-semibold shadow-md animate-pulse transition-colors">ติดตั้ง</button>
                         </div>
                     </div>
                 </div>
@@ -955,12 +1072,13 @@ const launchAppFromHome = (vid) => {
     const meta = resolveAppMeta(state.globalUrl);
 
     if (splash) {
-        splash.classList.remove('hidden');
+        const isLight = state.osTheme === 'light';
+        splash.className = `absolute inset-0 z-40 ${isLight ? 'bg-[#f8fafc] text-slate-900' : 'bg-[#0b0f19] text-white'} flex items-center justify-center`;
         splash.innerHTML = `
             <div class="flex flex-col items-center justify-center gap-3 text-center p-6">
                 ${renderAppIconMarkup(meta, 'w-16 h-16 animate-app-in', 'rounded-2xl')}
-                <div class="text-base font-bold text-white tracking-tight">${escapeHtml(meta.name)}</div>
-                <div class="loader mt-1"></div>
+                <div class="text-base font-bold ${isLight ? 'text-slate-900' : 'text-white'} tracking-tight">${escapeHtml(meta.name)}</div>
+                <div class="loader mt-1" style="${isLight ? 'border-color:rgba(15,23,42,0.12);border-top-color:#2563eb;' : ''}"></div>
             </div>
         `;
         bindAppIconFallbacks(splash);
@@ -975,7 +1093,163 @@ const launchAppFromHome = (vid) => {
     }, 420);
 };
 
-/** อัปเดต UI ของ Shell มือถือทั้งหมดภายใน View (Status bar, Browser bar, Home screen, Bottom nav, ปุ่มสลับโหมด) */
+/** วาดเส้นขอบปลอดภัย (Safe Area Inspector) */
+const renderSafeAreaOverlay = (vid, os) => {
+    const safeEl = document.getElementById(`safearea-${vid}`);
+    if (!safeEl) return;
+    if (!state.showSafeArea || os === 'desktop') {
+        safeEl.classList.add('hidden');
+        safeEl.innerHTML = '';
+        return;
+    }
+    safeEl.classList.remove('hidden');
+    safeEl.innerHTML = `
+        <div class="absolute top-0 inset-x-0 h-5 border-b border-dashed border-cyan-400/80 bg-cyan-500/10 flex items-center justify-center">
+            <span class="text-[9px] font-mono font-semibold text-cyan-200 bg-black/60 px-1.5 rounded">Safe Area Top</span>
+        </div>
+        <div class="absolute bottom-0 inset-x-0 h-5 border-t border-dashed border-amber-400/80 bg-amber-500/10 flex items-center justify-center">
+            <span class="text-[9px] font-mono font-semibold text-amber-200 bg-black/60 px-1.5 rounded">Safe Area Bottom</span>
+        </div>
+    `;
+};
+
+/** ตรวจจับเว็บที่ขึ้นชื่อว่าบล็อกการฝัง iframe เพื่อแสดงปุ่มช่วยเหลืออัตโนมัติ */
+const updateBlockedBanner = (vid) => {
+    const bannerEl = document.getElementById(`blocked-banner-${vid}`);
+    if (!bannerEl) return;
+    let blockedHost = null;
+    try {
+        const u = new URL(state.globalUrl.startsWith('http') ? state.globalUrl : `https://${state.globalUrl}`);
+        const host = u.hostname.toLowerCase();
+        if (KNOWN_BLOCKED_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))) {
+            blockedHost = host;
+        }
+    } catch (err) {}
+
+    if (!blockedHost) {
+        bannerEl.classList.add('hidden');
+        bannerEl.innerHTML = '';
+        return;
+    }
+
+    bannerEl.classList.remove('hidden');
+    bannerEl.innerHTML = `
+        <div class="bg-amber-950/95 border-b border-amber-500/50 px-3 py-2 flex items-center justify-between gap-2 text-[11px] text-amber-100">
+            <span class="truncate">⚠️ <b>${escapeHtml(blockedHost)}</b> ป้องกันการฝังใน iframe</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <a href="${escapeHtml(state.globalUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold hover:bg-amber-400">เปิดแท็บใหม่ ↗</a>
+                <button type="button" data-action="dismiss-blocked" class="text-amber-300 hover:text-white px-1">✕</button>
+            </div>
+        </div>
+    `;
+};
+
+/** ยกเลิกตัวจับเวลา Auto-Play ของ View */
+const clearAutoPlayTimers = (vid) => {
+    const list = state.autoPlayTimers[vid];
+    if (Array.isArray(list)) {
+        list.forEach((id) => clearTimeout(id));
+    }
+    state.autoPlayTimers[vid] = [];
+    const banner = document.getElementById(`autoplay-banner-${vid}`);
+    if (banner) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+    }
+};
+
+/** เล่นสาธิตขั้นตอนการแชร์/ติดตั้งเว็บแอปลงเครื่องอัตโนมัติ (1-Click Auto Walkthrough) */
+const runAutoPlayInstallDemo = (vid) => {
+    const currentView = state.views[vid];
+    if (!currentView) return;
+    const config = state.allDevices[currentView.deviceKey];
+    const os = getDeviceOs(config, currentView.w);
+    if (os === 'desktop') return;
+
+    clearAutoPlayTimers(vid);
+    const banner = document.getElementById(`autoplay-banner-${vid}`);
+    const showStepCaption = (stepText) => {
+        if (!banner) return;
+        banner.classList.remove('hidden');
+        banner.innerHTML = `
+            <div class="bg-blue-600/95 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-[11px] font-semibold shadow-xl flex items-center gap-2 border border-white/25">
+                <span class="animate-tap-cue">👆</span>
+                <span>${escapeHtml(stepText)}</span>
+            </div>
+        `;
+    };
+
+    const timers = [];
+    const scheduleStep = (delayMs, fn) => {
+        const id = setTimeout(fn, delayMs);
+        timers.push(id);
+    };
+
+    if (os === 'ios') {
+        setViewScreenMode(vid, 'browser');
+        showStepCaption('1. เปิดเว็บใน Safari แล้วแตะปุ่มแชร์ (⎙)');
+        scheduleStep(1200, () => {
+            openInstallWalkthrough(vid, 1);
+            showStepCaption('2. แตะ "ดูเพิ่มเติม" ในแถบ Share Sheet');
+        });
+        scheduleStep(2700, () => {
+            openInstallWalkthrough(vid, 2);
+            showStepCaption('3. เลือกรายการ "เพิ่มไปยังหน้าจอโฮม"');
+        });
+        scheduleStep(4300, () => {
+            openInstallWalkthrough(vid, 3);
+            showStepCaption('4. กด "เพิ่ม" เพื่อวางไอคอนลง iPhone');
+        });
+        scheduleStep(5700, () => {
+            completeInstallWalkthrough(vid);
+            showStepCaption('5. ได้ไอคอนบนหน้าจอโฮมแล้ว! กำลังเปิดแอป...');
+        });
+        scheduleStep(7500, () => {
+            launchAppFromHome(vid);
+            showStepCaption('6. เปิดเต็มจอเหมือนแอปจริง! (Standalone PWA)');
+        });
+        scheduleStep(9500, () => {
+            clearAutoPlayTimers(vid);
+        });
+    } else {
+        setViewScreenMode(vid, 'browser');
+        showStepCaption('1. เปิดเว็บใน Chrome แล้วแตะเมนู 3 จุด (⋮)');
+        scheduleStep(1200, () => {
+            openInstallWalkthrough(vid, 1);
+            showStepCaption('2. แตะ "เพิ่มลงในหน้าจอหลัก"');
+        });
+        scheduleStep(2800, () => {
+            openInstallWalkthrough(vid, 2);
+            showStepCaption('3. กดปุ่ม "ติดตั้ง" ในกล่อง Chrome');
+        });
+        scheduleStep(4400, () => {
+            completeInstallWalkthrough(vid);
+            showStepCaption('4. วางไอคอนบนหน้าจอ Android แล้ว! กำลังเปิดแอป...');
+        });
+        scheduleStep(6200, () => {
+            launchAppFromHome(vid);
+            showStepCaption('5. เปิดเต็มจอ Standalone พร้อมใช้งาน!');
+        });
+        scheduleStep(8200, () => {
+            clearAutoPlayTimers(vid);
+        });
+    }
+
+    state.autoPlayTimers[vid] = timers;
+};
+
+/** เล่นสาธิตอัตโนมัติพร้อมกันทุกเครื่องมือถือที่เปิดอยู่ */
+const runAllAutoPlayDemos = () => {
+    Object.keys(state.views).forEach((vid) => {
+        const v = state.views[vid];
+        const conf = state.allDevices[v.deviceKey];
+        if (getDeviceOs(conf, v.w) !== 'desktop') {
+            runAutoPlayInstallDemo(vid);
+        }
+    });
+};
+
+/** อัปเดต UI ของ Shell มือถือทั้งหมดภายใน View (Status bar, Browser bar, Home screen, Bottom nav, ปุ่มสลับโหมด, Safe Area) */
 const syncShellUI = (vid, justInstalled = false) => {
     const currentView = state.views[vid];
     if (!currentView) return;
@@ -997,6 +1271,8 @@ const syncShellUI = (vid, justInstalled = false) => {
     const statusBarEl = document.getElementById(`statusbar-${vid}`);
     const modeControlsEl = document.getElementById(`mode-controls-${vid}`);
     const btnInstallDemo = document.getElementById(`btn-install-demo-${vid}`);
+    const btnAutoPlay = document.getElementById(`btn-autoplay-${vid}`);
+    const btnColor = document.getElementById(`btn-color-${vid}`);
 
     if (statusBarEl) {
         if (isDesktop) {
@@ -1011,6 +1287,8 @@ const syncShellUI = (vid, justInstalled = false) => {
     if (modeControlsEl && btnInstallDemo) {
         modeControlsEl.classList.toggle('hidden', isDesktop);
         btnInstallDemo.classList.toggle('hidden', isDesktop);
+        if (btnAutoPlay) btnAutoPlay.classList.toggle('hidden', isDesktop);
+        if (btnColor) btnColor.classList.toggle('hidden', isDesktop);
 
         if (!isDesktop) {
             ['home', 'app', 'browser'].forEach((m) => {
@@ -1018,8 +1296,8 @@ const syncShellUI = (vid, justInstalled = false) => {
                 if (!btn) return;
                 const active = currentView.screenMode === m;
                 btn.className = active
-                    ? 'px-2 py-1 rounded-md text-[11px] font-semibold bg-blue-600 text-white shadow-sm transition-colors'
-                    : 'px-2 py-1 rounded-md text-[11px] font-medium text-gray-400 hover:text-white transition-colors';
+                    ? 'px-1.5 py-1 rounded-md text-[11px] font-semibold bg-blue-600 text-white shadow-sm transition-colors'
+                    : 'px-1.5 py-1 rounded-md text-[11px] font-medium text-gray-400 hover:text-white transition-colors';
             });
         }
     }
@@ -1027,6 +1305,8 @@ const syncShellUI = (vid, justInstalled = false) => {
     renderBrowserBars(vid, os, meta);
     renderBottomNav(vid, os);
     renderHomeScreen(vid, os, meta, justInstalled);
+    renderSafeAreaOverlay(vid, os);
+    updateBlockedBanner(vid);
 };
 
 /** สลับโหมดหน้าจอของ View ('home' | 'app' | 'browser') */
@@ -1036,9 +1316,10 @@ const setViewScreenMode = (vid, mode = 'app', justInstalled = false) => {
     currentView.screenMode = mode;
     closeInstallWalkthrough(vid);
     syncShellUI(vid, justInstalled);
+    scheduleAutoSave();
 };
 
-/** อัปเดต Shell ของทุกหน้าจอที่เปิดอยู่ (เรียกเมื่อ URL เปลี่ยน) */
+/** อัปเดต Shell ของทุกหน้าจอที่เปิดอยู่ (เรียกเมื่อ URL, ธีม หรือแบรนด์เปลี่ยน) */
 const updateAllShells = () => {
     Object.keys(state.views).forEach((vid) => syncShellUI(vid));
 };
@@ -1179,10 +1460,15 @@ const applyDeviceStyles = (vid) => {
     frame.style.height = `${h}px`;
     dimension.textContent = `${w} × ${h}`;
 
-    // กำหนดรูปแบบกรอบ (Mobile/Tablet หรือ Desktop)
+    // กำหนดรูปแบบกรอบ (Mobile/Tablet หรือ Desktop) + สีตัวเครื่องไทเทเนียม
     const isDesktop = config.type === 'desktop' || w >= 960;
     frame.classList.toggle('device-desktop', isDesktop);
     frame.classList.toggle('device-mobile', !isDesktop);
+
+    BODY_COLORS.forEach((c) => frame.classList.remove(`device-color-${c.key}`));
+    if (!isDesktop) {
+        frame.classList.add(`device-color-${currentView.bodyColor || 'black'}`);
+    }
 
     // ควบคุมการแสดงผล Dynamic Island / Android Punch-Hole
     updateCameraCutout(vid, config, isDesktop, w, currentView.isLandscape);
@@ -1193,7 +1479,7 @@ const applyDeviceStyles = (vid) => {
     btnRot.classList.toggle('text-gray-400', !currentView.isLandscape);
     btnRot.classList.toggle('hover:bg-gray-700', !currentView.isLandscape);
 
-    // อัปเดต OS Shell (Status bar / Browser bar / Home screen)
+    // อัปเดต OS Shell (Status bar / Browser bar / Home screen / Safe Area)
     syncShellUI(vid);
 };
 
@@ -1354,6 +1640,7 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
         deviceKey: devKey, 
         isLandscape: customOptions ? !!customOptions.isLandscape : false,
         screenMode: (customOptions && customOptions.screenMode) ? customOptions.screenMode : 'app',
+        bodyColor: (customOptions && customOptions.bodyColor) ? customOptions.bodyColor : 'black',
         w: initW,
         h: initH,
         x: spawnX,
@@ -1370,7 +1657,7 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
     viewWrapper.style.top = `${spawnY}px`;
     viewWrapper.style.zIndex = ++zIndexCounter;
 
-    // โครงสร้างส่วนหัวของหน้าต่าง (ปุ่มจับลาก, Dropdown, สลับโหมด โฮม/แอป/เว็บ, สาธิตติดตั้ง, ล็อค, รีเซ็ต, หมุน, ปิด)
+    // โครงสร้างส่วนหัวของหน้าต่าง (ปุ่มจับลาก, Dropdown, สลับโหมด โฮม/แอป/เว็บ, สาธิต, สีเครื่อง, ล็อค, รีเซ็ต, หมุน, ปิด)
     const headerHtml = `
         <div class="view-header flex flex-wrap items-center gap-1 bg-[#161a22] p-1.5 rounded-xl border border-gray-700 shadow-lg hover:border-gray-500 transition-colors">
             <div class="text-gray-500 hover:text-gray-300 px-1 cursor-grab" title="คลิกค้างแล้วลากเพื่อย้ายตำแหน่งไปตรงไหนก็ได้ของกระดาน">
@@ -1378,7 +1665,7 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
                     <path d="M104,40A16,16,0,1,1,88,24,16,16,0,0,1,104,40Zm48-16a16,16,0,1,0,16,16A16,16,0,0,0,152,24ZM88,112a16,16,0,1,0,16,16A16,16,0,0,0,88,112Zm64,0a16,16,0,1,0,16,16A16,16,0,0,0,152,112ZM88,200a16,16,0,1,0,16,16A16,16,0,0,0,88,200Zm64,0a16,16,0,1,0,16,16A16,16,0,0,0,152,200Z"></path>
                 </svg>
             </div>
-            <select id="select-${vid}" class="bg-transparent border-none outline-none text-gray-200 text-xs font-medium cursor-pointer py-1 pl-1 pr-2 appearance-none focus:ring-0 max-w-[135px] truncate">
+            <select id="select-${vid}" class="bg-transparent border-none outline-none text-gray-200 text-xs font-medium cursor-pointer py-1 pl-1 pr-2 appearance-none focus:ring-0 max-w-[130px] truncate">
                 ${generateDropdownHTML(devKey)}
             </select>
             <!-- ปุ่มสลับโหมดหน้าจอมือถือ (โฮม / แอปลงเครื่อง / เบราว์เซอร์) -->
@@ -1388,6 +1675,8 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
                 <button id="btn-mode-browser-${vid}" type="button" class="px-1.5 py-1 rounded-md text-[11px] font-medium text-gray-400 hover:text-white transition-colors" title="โหมดเปิดผ่าน Safari / Chrome">🌐 เว็บ</button>
             </div>
             <button id="btn-install-demo-${vid}" type="button" class="px-1.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-300 text-[11px] font-medium transition-colors" title="จำลองขั้นตอนกดแชร์เพิ่มลงหน้าจอโฮม">📲 ติดตั้ง</button>
+            <button id="btn-autoplay-${vid}" type="button" class="px-1.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/40 border border-sky-500/40 text-sky-300 text-[11px] font-medium transition-colors" title="เล่นสาธิตขั้นตอนการติดตั้งเว็บแอปอัตโนมัติ">▶ เดโม</button>
+            <button id="btn-color-${vid}" type="button" class="px-1.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 text-[11px] transition-colors" title="สลับสีบอดี้ไทเทเนียม (Black / Natural / Desert / Silver)">🎨</button>
             <div class="w-px h-5 bg-gray-700 mx-0.5"></div>
             <!-- ปุ่มสลับล็อค/ปลดล็อคสัดส่วนตามรุ่นโทรศัพท์ -->
             <button id="btn-lock-${vid}" class="p-1.5 rounded-lg text-blue-400 hover:bg-gray-700 transition-colors" title="ล็อคขนาดตามสัดส่วนของโทรศัพท์ (คลิกเพื่อสลับ)">
@@ -1422,14 +1711,17 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
                 <div id="statusbar-${vid}" class="hidden"></div>
                 <div id="android-browser-bar-${vid}" class="hidden shrink-0"></div>
                 <div class="os-viewport">
+                    <div id="blocked-banner-${vid}" class="hidden absolute top-0 inset-x-0 z-40"></div>
                     <div id="loader-${vid}" class="absolute inset-0 z-40 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
                         <div class="loader"></div>
                     </div>
                     <div class="drag-shield"></div>
                     <iframe id="iframe-${vid}" class="device-iframe" src="${state.globalUrl}" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-downloads allow-presentation"></iframe>
                     <div id="homescreen-${vid}" class="os-homescreen hidden"></div>
-                    <div id="splash-${vid}" class="absolute inset-0 z-40 bg-[#0b0f19] flex items-center justify-center hidden"></div>
+                    <div id="splash-${vid}" class="hidden"></div>
                     <div id="install-overlay-${vid}" class="absolute inset-0 z-50 hidden"></div>
+                    <div id="safearea-${vid}" class="safearea-overlay hidden"></div>
+                    <div id="autoplay-banner-${vid}" class="hidden absolute top-2 inset-x-0 z-[60] flex justify-center px-3 pointer-events-none"></div>
                 </div>
                 <div id="ios-browser-bar-${vid}" class="hidden shrink-0"></div>
                 <div id="navbar-${vid}" class="hidden"></div>
@@ -1540,6 +1832,7 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
             viewWrapper.classList.remove('is-dragging');
             window.removeEventListener('pointermove', onPointerMove);
             window.removeEventListener('pointerup', onPointerUp);
+            scheduleAutoSave();
         };
 
         window.addEventListener('pointermove', onPointerMove);
@@ -1607,6 +1900,7 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
             viewWrapper.classList.remove('is-resizing');
             window.removeEventListener('pointermove', onPointerMove);
             window.removeEventListener('pointerup', onPointerUp);
+            scheduleAutoSave();
         };
 
         window.addEventListener('pointermove', onPointerMove);
@@ -1615,12 +1909,14 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
 
     // เปลี่ยนอุปกรณ์จำลองเมื่อเลือก Dropdown ใหม่ (รีเซ็ตขนาดสู่รุ่นใหม่เสมอ)
     select.addEventListener('change', (e) => {
+        clearAutoPlayTimers(vid);
         state.views[vid].deviceKey = e.target.value;
         state.views[vid].isCustomSize = false;
         state.views[vid].isLocked = true;
         applyDeviceStyles(vid);
         updateLockBtnUI();
         if (state.isAutoFit) fitToScreen();
+        scheduleAutoSave();
     });
 
     // หมุนหน้าจอ (สลับแนวตั้ง / แนวนอน)
@@ -1628,13 +1924,16 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
         state.views[vid].isLandscape = !state.views[vid].isLandscape;
         applyDeviceStyles(vid);
         if (state.isAutoFit) fitToScreen();
+        scheduleAutoSave();
     });
 
     // ปิดหน้าต่างจำลอง
     btnClose.addEventListener('click', () => {
+        clearAutoPlayTimers(vid);
         viewWrapper.remove();
         delete state.views[vid];
         if (state.isAutoFit) fitToScreen();
+        scheduleAutoSave();
     });
 
     // ซ่อน Loader เมื่อโหลด iframe สำเร็จ
@@ -1642,17 +1941,42 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
         loader.classList.add('hidden');
     });
 
-    // ผูกปุ่มสลับโหมดหน้าจอ (โฮม / แอป / เว็บ) และปุ่มสาธิตติดตั้ง
+    // ผูกปุ่มสลับโหมดหน้าจอ (โฮม / แอป / เว็บ), สาธิตติดตั้ง, Auto-Play และสีตัวเครื่อง
     ['home', 'app', 'browser'].forEach((mode) => {
         const modeBtn = document.getElementById(`btn-mode-${mode}-${vid}`);
         if (modeBtn) {
-            modeBtn.addEventListener('click', () => setViewScreenMode(vid, mode));
+            modeBtn.addEventListener('click', () => {
+                clearAutoPlayTimers(vid);
+                setViewScreenMode(vid, mode);
+            });
         }
     });
 
     const btnInstallDemo = document.getElementById(`btn-install-demo-${vid}`);
     if (btnInstallDemo) {
-        btnInstallDemo.addEventListener('click', () => openInstallWalkthrough(vid, 1));
+        btnInstallDemo.addEventListener('click', () => {
+            clearAutoPlayTimers(vid);
+            openInstallWalkthrough(vid, 1);
+        });
+    }
+
+    const btnAutoPlay = document.getElementById(`btn-autoplay-${vid}`);
+    if (btnAutoPlay) {
+        btnAutoPlay.addEventListener('click', () => runAutoPlayInstallDemo(vid));
+    }
+
+    const btnColor = document.getElementById(`btn-color-${vid}`);
+    if (btnColor) {
+        btnColor.addEventListener('click', () => {
+            const v = state.views[vid];
+            if (!v) return;
+            const curIdx = BODY_COLORS.findIndex((c) => c.key === (v.bodyColor || 'black'));
+            const nextColor = BODY_COLORS[(curIdx + 1) % BODY_COLORS.length];
+            v.bodyColor = nextColor.key;
+            btnColor.title = `สีตัวเครื่อง: ${nextColor.label} (คลิกเพื่อเปลี่ยน)`;
+            applyDeviceStyles(vid);
+            scheduleAutoSave();
+        });
     }
 
     // จัดการคลิกปุ่มจำลองภายใน Mobile OS Shell (Home Screen, Browser Bar, Share Sheet)
@@ -1661,7 +1985,8 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
         if (!actionEl) return;
         const action = actionEl.dataset.action;
         if (action === 'noop') return;
-        else if (action === 'launch-app') launchAppFromHome(vid);
+        clearAutoPlayTimers(vid);
+        if (action === 'launch-app') launchAppFromHome(vid);
         else if (action === 'go-home') setViewScreenMode(vid, 'home');
         else if (action === 'switch-app') setViewScreenMode(vid, 'app');
         else if (action === 'switch-browser') setViewScreenMode(vid, 'browser');
@@ -1670,9 +1995,13 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
         else if (action === 'install-step-3') openInstallWalkthrough(vid, 3);
         else if (action === 'install-confirm') completeInstallWalkthrough(vid);
         else if (action === 'close-install') closeInstallWalkthrough(vid);
-        else if (action === 'focus-url') {
+        else if (action === 'dismiss-blocked') {
+            const banner = document.getElementById(`blocked-banner-${vid}`);
+            if (banner) banner.classList.add('hidden');
+        } else if (action === 'focus-url') {
             const urlInput = document.getElementById('global-url-input');
             if (urlInput) {
+                if (state.isPresentationMode) togglePresentationMode(false);
                 urlInput.focus();
                 urlInput.select();
             }
@@ -1688,6 +2017,7 @@ const createView = (initialDeviceKey = 'iphone-17', customOptions = null) => {
     if (state.isAutoFit) {
         fitToScreen();
     }
+    scheduleAutoSave();
 };
 
 /**
@@ -1711,6 +2041,7 @@ const syncAllUrls = () => {
     });
 
     updateAllShells();
+    scheduleAutoSave();
 };
 
 /**
@@ -1807,17 +2138,30 @@ const saveCustomDevice = () => {
 };
 
 // ==============================================================================
-// 7.5 ฟังก์ชันระบบแชร์หน้าจอจำลอง (Workspace Sharing Operations)
+// 7.5 ฟังก์ชันระบบแชร์หน้าจอจำลอง & ชุดหน้าจอโปรด (Workspace Sharing & Presets)
 // ==============================================================================
 
 /**
- * ดึงข้อมูลสถานะปัจจุบันของ Workspace ทั้งหมดเพื่อนำไปสร้างลิงก์แชร์
+ * ดึงข้อมูลสถานะปัจจุบันของ Workspace ทั้งหมดเพื่อนำไปสร้างลิงก์แชร์หรือบันทึกอัตโนมัติ
+ * @param {boolean} includeLargeIcon - แนบรูป Base64 ของ Custom Brand หรือไม่ (สำหรับ LocalStorage / Preset)
  * @returns {object} ข้อมูลสถานะของหน้าจอทั้งหมดและ URL ปัจจุบัน
  */
-const exportWorkspaceState = () => {
+const exportWorkspaceState = (includeLargeIcon = false) => {
+    const brandOut = {};
+    if (state.customBrand.name) brandOut.name = state.customBrand.name;
+    if (state.customBrand.themeColor && state.customBrand.themeColor !== '#2563eb') {
+        brandOut.themeColor = state.customBrand.themeColor;
+    }
+    if (state.customBrand.iconDataUrl && (includeLargeIcon || state.customBrand.iconDataUrl.length <= 4500)) {
+        brandOut.iconDataUrl = state.customBrand.iconDataUrl;
+    }
+
     return {
         url: state.globalUrl,
         zoom: state.zoom,
+        osTheme: state.osTheme,
+        showSafeArea: state.showSafeArea,
+        customBrand: Object.keys(brandOut).length ? brandOut : undefined,
         views: Object.entries(state.views).map(([vid, v]) => ({
             deviceKey: v.deviceKey,
             w: v.w,
@@ -1826,10 +2170,122 @@ const exportWorkspaceState = () => {
             y: v.y,
             isLandscape: v.isLandscape,
             screenMode: v.screenMode || 'app',
+            bodyColor: v.bodyColor || 'black',
             isLocked: v.isLocked,
             isCustomSize: v.isCustomSize
         }))
     };
+};
+
+/** อัปเดตปุ่ม Theme OS และปุ่ม Safe Area ให้ตรงกับ State ปัจจุบัน */
+const syncToolbarToggles = () => {
+    const themeIcon = document.getElementById('os-theme-icon');
+    const themeLabel = document.getElementById('os-theme-label');
+    if (themeIcon) themeIcon.textContent = state.osTheme === 'light' ? '☀️' : '🌙';
+    if (themeLabel) themeLabel.textContent = state.osTheme === 'light' ? 'Light OS' : 'Dark OS';
+
+    const btnSafe = document.getElementById('btn-toggle-safe-area');
+    if (btnSafe) {
+        btnSafe.className = state.showSafeArea
+            ? 'bg-cyan-950/80 border border-cyan-400/60 text-cyan-200 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1'
+            : 'bg-[#13161c] hover:bg-gray-800 border border-gray-700 text-gray-300 px-2.5 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1';
+    }
+};
+
+/** สลับธีมระบบมือถือ (Dark OS / Light OS) */
+const toggleOsTheme = () => {
+    state.osTheme = state.osTheme === 'dark' ? 'light' : 'dark';
+    syncToolbarToggles();
+    updateAllShells();
+    scheduleAutoSave();
+};
+
+/** สลับการแสดงผลเส้น Safe Area บนหน้าจอมือถือ */
+const toggleSafeArea = () => {
+    state.showSafeArea = !state.showSafeArea;
+    syncToolbarToggles();
+    updateAllShells();
+    scheduleAutoSave();
+};
+
+/** สลับโหมดพรีเซนต์คลีนๆ */
+const togglePresentationMode = (forceState = null) => {
+    const next = typeof forceState === 'boolean' ? forceState : !state.isPresentationMode;
+    state.isPresentationMode = next;
+    document.body.classList.toggle('presentation-mode', next);
+    const presentBar = document.getElementById('presentation-bar');
+    if (presentBar) presentBar.classList.toggle('hidden', !next);
+
+    setTimeout(() => {
+        if (state.isAutoFit) fitToScreen();
+    }, 80);
+};
+
+/** นำข้อมูล Workspace State Object มาโหลดลงบนกระดานจริง (ใช้ร่วมกันทั้ง Link, Auto-Save และ Presets) */
+const applyWorkspaceObject = (parsed) => {
+    if (!parsed || !Array.isArray(parsed.views) || parsed.views.length === 0) return false;
+
+    Object.keys(state.views).forEach((vid) => {
+        clearAutoPlayTimers(vid);
+        const el = document.getElementById(vid);
+        if (el) el.remove();
+        delete state.views[vid];
+    });
+
+    if (parsed.url) {
+        state.globalUrl = parsed.url;
+        const input = document.getElementById('global-url-input');
+        if (input) input.value = parsed.url;
+    }
+
+    if (parsed.osTheme === 'light' || parsed.osTheme === 'dark') {
+        state.osTheme = parsed.osTheme;
+    }
+    if (typeof parsed.showSafeArea === 'boolean') {
+        state.showSafeArea = parsed.showSafeArea;
+    }
+    if (parsed.customBrand) {
+        state.customBrand = {
+            name: parsed.customBrand.name || '',
+            iconDataUrl: parsed.customBrand.iconDataUrl || '',
+            themeColor: parsed.customBrand.themeColor || '#2563eb'
+        };
+    }
+
+    syncToolbarToggles();
+
+    parsed.views.forEach((vConfig) => {
+        createView(vConfig.deviceKey || 'iphone-17', vConfig);
+    });
+
+    if (parsed.zoom) {
+        setZoom(parsed.zoom, false);
+    } else {
+        setTimeout(fitToScreen, 150);
+    }
+    return true;
+};
+
+/** รีเซ็ตหน้าจอทั้งหมดกลับสู่ค่าเริ่มต้น (iPhone 17 + Samsung Galaxy S24 + Desktop 1080p) */
+const resetWorkspaceToDefault = () => {
+    Object.keys(state.views).forEach((vid) => {
+        clearAutoPlayTimers(vid);
+        const el = document.getElementById(vid);
+        if (el) el.remove();
+        delete state.views[vid];
+    });
+    state.globalUrl = 'demo.html';
+    const input = document.getElementById('global-url-input');
+    if (input) input.value = 'demo.html';
+
+    createView('iphone-17', { deviceKey: 'iphone-17', screenMode: 'browser', x: 40, y: 30, isLocked: true });
+    createView('samsung-s24', { deviceKey: 'samsung-s24', screenMode: 'browser', x: 475, y: 30, isLocked: true });
+    createView('desktop-1080p', { deviceKey: 'desktop-1080p', screenMode: 'app', x: 880, y: 30, isLocked: true });
+
+    setTimeout(() => {
+        fitToScreen();
+        scheduleAutoSave();
+    }, 150);
 };
 
 /**
@@ -1837,6 +2293,7 @@ const exportWorkspaceState = () => {
  */
 const openPwaCompareLayout = () => {
     Object.keys(state.views).forEach((vid) => {
+        clearAutoPlayTimers(vid);
         const el = document.getElementById(vid);
         if (el) el.remove();
         delete state.views[vid];
@@ -1847,36 +2304,65 @@ const openPwaCompareLayout = () => {
 
     setTimeout(() => {
         fitToScreen();
+        scheduleAutoSave();
     }, 120);
 };
 
+/** บีบอัดข้อมูลสถานะด้วย CompressionStream (deflate-raw -> base64url) เพื่อย่อลิงก์ให้สั้นลง */
+const encodeCompactStateAsync = async (workspaceData) => {
+    const jsonStr = JSON.stringify(workspaceData);
+    if (typeof CompressionStream !== 'undefined') {
+        try {
+            const stream = new Blob([jsonStr]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+            const buf = await new Response(stream).arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+            const b64url = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            return { param: 's', value: b64url };
+        } catch (err) {}
+    }
+    const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(jsonStr))));
+    return { param: 'state', value: encoded };
+};
+
+/** ถอดรหัสลิงก์แบบย่อ (#s=) */
+const decodeCompactStateAsync = async (rawCompact) => {
+    try {
+        const b64 = rawCompact.replace(/-/g, '+').replace(/_/g, '/');
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        const jsonStr = await new Response(stream).text();
+        return applyWorkspaceObject(JSON.parse(jsonStr));
+    } catch (err) {
+        return false;
+    }
+};
+
+/** สร้าง Base URL สำหรับแชร์ */
+const getShareBaseUrl = (mode = state.shareMode || 'online') => {
+    const isVercel = window.location.hostname.includes('vercel.app');
+    if (mode === 'online') {
+        return isVercel ? (window.location.origin + window.location.pathname) : 'https://devsim-tau.vercel.app/';
+    }
+    let host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1' || !host) {
+        host = '192.168.1.112';
+    }
+    const port = window.location.port ? `:${window.location.port}` : '';
+    const protocol = window.location.protocol || 'http:';
+    return `${protocol}//${host}${port}${window.location.pathname}`;
+};
+
 /**
- * สร้างลิงก์สำหรับแชร์ให้ผู้อื่น (รองรับทั้งแบบแชร์ออนไลน์ผ่าน Vercel และแบบในวง Wi-Fi)
- * @param {string} mode - โหมดการแชร์ ('online' หรือ 'wifi')
- * @param {boolean} includeState - ต้องการแนบสถานะหน้าจอไปด้วยหรือไม่
- * @returns {string} URL สำหรับแชร์
+ * สร้างลิงก์สำหรับแชร์ให้ผู้อื่น (Sync fallback)
  */
 const getShareableUrl = (mode = state.shareMode || 'online', includeState = true) => {
-    let baseUrl;
-    const isVercel = window.location.hostname.includes('vercel.app');
-
-    if (mode === 'online') {
-        // หากเปิดอยู่บน Vercel แล้ว ให้ใช้ Origin ปัจจุบัน หากทดสอบในเครื่อง ให้ชี้ไปที่โดเมน Vercel ออนไลน์ทันที
-        baseUrl = isVercel ? (window.location.origin + window.location.pathname) : 'https://devsim-tau.vercel.app/';
-    } else {
-        // โหมด Wi-Fi ในวงเดียวกัน
-        let host = window.location.hostname;
-        if (host === 'localhost' || host === '127.0.0.1' || !host) {
-            host = '192.168.1.112'; // IP ประจำเครื่องสำหรับคนในวง Wi-Fi
-        }
-        const port = window.location.port ? `:${window.location.port}` : '';
-        const protocol = window.location.protocol || 'http:';
-        baseUrl = `${protocol}//${host}${port}${window.location.pathname}`;
-    }
-
+    const baseUrl = getShareBaseUrl(mode);
     if (includeState) {
-        const workspaceData = exportWorkspaceState();
-        // เข้ารหัส Base64 รองรับภาษาไทยและอักขระพิเศษอย่างปลอดภัย
+        const workspaceData = exportWorkspaceState(false);
         const jsonStr = JSON.stringify(workspaceData);
         const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(jsonStr))));
         const separator = baseUrl.includes('#') ? '&' : '#';
@@ -1886,7 +2372,7 @@ const getShareableUrl = (mode = state.shareMode || 'online', includeState = true
 };
 
 /**
- * ถอดรหัสและนำเข้าสถานะหน้าจอจำลองจากลิงก์แชร์
+ * ถอดรหัสและนำเข้าสถานะหน้าจอจำลองจากลิงก์แชร์ (#state=)
  * @param {string} rawState - ข้อมูลสถานะที่เข้ารหัส Base64
  * @returns {boolean} สำเร็จหรือไม่
  */
@@ -1894,33 +2380,7 @@ const importWorkspaceState = (rawState) => {
     try {
         const jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(rawState))));
         const parsed = JSON.parse(jsonStr);
-        if (!parsed || !Array.isArray(parsed.views) || parsed.views.length === 0) return false;
-
-        // ล้างหน้าจอเดิมที่เปิดอยู่ทั้งหมดออก
-        Object.keys(state.views).forEach((vid) => {
-            const el = document.getElementById(vid);
-            if (el) el.remove();
-            delete state.views[vid];
-        });
-
-        // อัปเดต URL หากมีระบุมา
-        if (parsed.url) {
-            state.globalUrl = parsed.url;
-            const input = document.getElementById('global-url-input');
-            if (input) input.value = parsed.url;
-        }
-
-        // สร้างแต่ละหน้าจอกลับมาตามพิกัดและขนาดเดิม
-        parsed.views.forEach((vConfig) => {
-            createView(vConfig.deviceKey || 'iphone-17', vConfig);
-        });
-
-        if (parsed.zoom) {
-            setZoom(parsed.zoom, false);
-        } else {
-            setTimeout(fitToScreen, 150);
-        }
-        return true;
+        return applyWorkspaceObject(parsed);
     } catch (err) {
         console.error('ไม่สามารถโหลดสถานะจากลิงก์แชร์ได้:', err);
         return false;
@@ -1928,9 +2388,9 @@ const importWorkspaceState = (rawState) => {
 };
 
 /**
- * อัปเดต URL และ QR Code ในหน้าต่าง Modal แชร์
+ * อัปเดต URL และ QR Code ในหน้าต่าง Modal แชร์ (ใช้ลิงก์ย่อ #s= อัตโนมัติเมื่อรองรับ)
  */
-const updateShareUrlDisplay = () => {
+const updateShareUrlDisplay = async () => {
     const checkState = document.getElementById('check-include-state');
     const inputUrl = document.getElementById('input-share-url');
     const qrImg = document.getElementById('share-qr-code');
@@ -1941,15 +2401,22 @@ const updateShareUrlDisplay = () => {
     const includeState = checkState ? checkState.checked : true;
     const currentMode = state.shareMode || 'online';
     const isOnline = currentMode === 'online';
-    const shareUrl = getShareableUrl(currentMode, includeState);
+    const baseUrl = getShareBaseUrl(currentMode);
+
+    let shareUrl = baseUrl;
+    if (includeState) {
+        const { param, value } = await encodeCompactStateAsync(exportWorkspaceState(false));
+        const separator = baseUrl.includes('#') ? '&' : '#';
+        shareUrl = `${baseUrl}${separator}${param}=${value}`;
+    }
 
     if (inputUrl) inputUrl.value = shareUrl;
 
     if (isOnline) {
-        if (shareUrlLabel) shareUrlLabel.textContent = 'ลิงก์ออนไลน์สำหรับส่งให้ผู้อื่น (เปิดได้ทุกที่ทั่วโลก 24 ชม.):';
+        if (shareUrlLabel) shareUrlLabel.textContent = 'ลิงก์ออนไลน์แบบย่อสำหรับส่งให้ผู้อื่น (เปิดได้ทุกที่ทั่วโลก 24 ชม.):';
         if (shareBanner) {
             shareBanner.className = 'bg-indigo-950/40 border border-indigo-500/30 p-2.5 rounded-xl flex items-center gap-2 text-xs text-indigo-200';
-            shareBanner.innerHTML = '<span class="text-base">🚀</span><span><b>ออนไลน์ 24 ชม. ผ่าน Vercel:</b> ส่งให้ใครในโลกเปิดดูก็ได้ทันที ไม่ต้องเปิดคอมหรือไฟล์ใดๆ ในเครื่องทิ้งไว้</span>';
+            shareBanner.innerHTML = '<span class="text-base">🚀</span><span><b>ออนไลน์ 24 ชม. ผ่าน Vercel:</b> ส่งให้ใครในโลกเปิดดูก็ได้ทันที พร้อมบีบอัดลิงก์ให้สั้นลงอัตโนมัติ</span>';
         }
         if (domainSpan) domainSpan.textContent = 'devsim-tau.vercel.app';
     } else {
@@ -1969,6 +2436,153 @@ const updateShareUrlDisplay = () => {
     if (qrImg) {
         qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(shareUrl)}`;
     }
+};
+
+// ==============================================================================
+// 7.6 ฟังก์ชันจัดการ PWA Brand Studio & ชุดหน้าจอโปรด (Presets)
+// ==============================================================================
+
+/** สร้างโค้ด manifest.json และแท็ก HTML <head> สำหรับนำไปใช้ในเว็บจริงของผู้ใช้ */
+const generatePwaCodeSnippet = (appName, themeColor) => {
+    const safeName = appName || 'My Web App';
+    const safeColor = themeColor || '#2563eb';
+    return `<!-- 1. วางใน <head> ของไฟล์ index.html -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="${safeName}">
+<meta name="theme-color" content="${safeColor}">
+
+// 2. เนื้อหาไฟล์ manifest.json
+{
+  "name": "${safeName}",
+  "short_name": "${safeName}",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "${safeColor}",
+  "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+}`;
+};
+
+/** อัปเดตตัวอย่างไอคอน iOS & Android และโค้ดใน PWA Brand Studio Modal */
+const refreshPwaStudioPreview = () => {
+    const inputName = document.getElementById('input-pwa-name');
+    const inputColor = document.getElementById('input-pwa-theme-color');
+    const themeHex = document.getElementById('pwa-theme-hex');
+    const previewIos = document.getElementById('pwa-preview-ios');
+    const previewAndroid = document.getElementById('pwa-preview-android');
+    const nameIos = document.getElementById('pwa-preview-name-ios');
+    const nameAndroid = document.getElementById('pwa-preview-name-android');
+    const codeBox = document.getElementById('pwa-generated-code');
+
+    // ชั่วคราวคำนวณ meta จากค่าในฟอร์ม
+    const prevBrand = { ...state.customBrand };
+    if (inputName) state.customBrand.name = inputName.value.trim();
+    if (inputColor) state.customBrand.themeColor = inputColor.value || '#2563eb';
+
+    const meta = resolveAppMeta(state.globalUrl);
+    if (themeHex) themeHex.textContent = meta.themeColor;
+    if (nameIos) nameIos.textContent = meta.name;
+    if (nameAndroid) nameAndroid.textContent = meta.name;
+
+    if (previewIos) {
+        previewIos.innerHTML = renderAppIconMarkup(meta, 'w-14 h-14', 'rounded-[14px]');
+        bindAppIconFallbacks(previewIos);
+    }
+    if (previewAndroid) {
+        previewAndroid.innerHTML = renderAppIconMarkup(meta, 'w-14 h-14', 'rounded-full');
+        bindAppIconFallbacks(previewAndroid);
+    }
+    if (codeBox) codeBox.value = generatePwaCodeSnippet(meta.name, meta.themeColor);
+
+    state.customBrand = prevBrand;
+};
+
+/** เปิด Modal PWA Brand Studio */
+const openPwaStudioModal = () => {
+    const modal = document.getElementById('pwa-studio-modal');
+    if (!modal) return;
+    const inputName = document.getElementById('input-pwa-name');
+    const inputColor = document.getElementById('input-pwa-theme-color');
+    if (inputName) inputName.value = state.customBrand.name || '';
+    if (inputColor) inputColor.value = state.customBrand.themeColor || '#2563eb';
+
+    modal.classList.add('active');
+    refreshPwaStudioPreview();
+};
+
+/** ปิด Modal PWA Brand Studio */
+const closePwaStudioModal = () => {
+    const modal = document.getElementById('pwa-studio-modal');
+    if (modal) modal.classList.remove('active');
+};
+
+/** บีบอัดรูปไอคอนด้วย Canvas (192x192 PNG) เพื่อความเร็วและเก็บลง Storage ได้ */
+const compressIconFile = (file, callback) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const size = 192;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            callback(canvas.toDataURL('image/png', 0.9));
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+};
+
+/** อัปเดตรายการใน Dropdown ชุดหน้าจอโปรด */
+const renderPresetSelect = (selectedName = '') => {
+    const sel = document.getElementById('select-workspace-preset');
+    const btnDel = document.getElementById('btn-delete-preset');
+    if (!sel) return;
+
+    const names = Object.keys(state.presets);
+    sel.innerHTML = `<option value="">-- ชุดจอที่บันทึก (${names.length}) --</option>` +
+        names.map((n) => `<option value="${escapeHtml(n)}" ${n === selectedName ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+
+    if (btnDel) btnDel.classList.toggle('hidden', !selectedName);
+};
+
+/** บันทึกหน้าจอปัจจุบันเป็นชุดโปรด */
+const saveCurrentAsPreset = () => {
+    const name = prompt('ตั้งชื่อชุดหน้าจอโปรด (เช่น ชุดตรวจระบบโรงเรียน):');
+    if (!name || !name.trim()) return;
+    const trimmed = name.trim();
+    state.presets[trimmed] = exportWorkspaceState(true);
+    savePresetsToStorage(state.presets);
+    renderPresetSelect(trimmed);
+    scheduleAutoSave();
+};
+
+/** โหลดชุดหน้าจอที่เลือกจาก Dropdown */
+const loadSelectedPreset = (presetName) => {
+    const btnDel = document.getElementById('btn-delete-preset');
+    if (btnDel) btnDel.classList.toggle('hidden', !presetName);
+    if (!presetName || !state.presets[presetName]) return;
+    applyWorkspaceObject(state.presets[presetName]);
+    scheduleAutoSave();
+};
+
+/** ลบชุดหน้าจอโปรดที่เลือก */
+const deleteSelectedPreset = () => {
+    const sel = document.getElementById('select-workspace-preset');
+    if (!sel || !sel.value) return;
+    const name = sel.value;
+    if (!confirm(`ลบชุดหน้าจอ "${name}" ออกจากรายการใช่หรือไม่?`)) return;
+    delete state.presets[name];
+    savePresetsToStorage(state.presets);
+    renderPresetSelect('');
 };
 
 /**
@@ -2206,8 +2820,129 @@ const setupEventListeners = () => {
     // ปุ่มจัดเรียงหน้าต่างทุกเครื่องให้เรียงแถวกันอัตโนมัติ
     const btnAlignViews = document.getElementById('btn-align-views');
     if (btnAlignViews) {
-        btnAlignViews.addEventListener('click', () => alignViewsInRow());
+        btnAlignViews.addEventListener('click', () => {
+            alignViewsInRow();
+            scheduleAutoSave();
+        });
     }
+
+    // สลับธีม OS (Dark / Light) และเส้น Safe Area
+    const btnToggleOsTheme = document.getElementById('btn-toggle-os-theme');
+    const btnToggleSafeArea = document.getElementById('btn-toggle-safe-area');
+    if (btnToggleOsTheme) btnToggleOsTheme.addEventListener('click', toggleOsTheme);
+    if (btnToggleSafeArea) btnToggleSafeArea.addEventListener('click', toggleSafeArea);
+
+    // โหมดพรีเซนต์คลีนๆ
+    const btnPresentMode = document.getElementById('btn-present-mode');
+    const btnExitPresent = document.getElementById('btn-exit-present');
+    const btnPresentAutoplay = document.getElementById('btn-present-autoplay');
+    const btnPresentTheme = document.getElementById('btn-present-theme');
+    const btnPresentFit = document.getElementById('btn-present-fit');
+
+    if (btnPresentMode) btnPresentMode.addEventListener('click', () => togglePresentationMode(true));
+    if (btnExitPresent) btnExitPresent.addEventListener('click', () => togglePresentationMode(false));
+    if (btnPresentAutoplay) btnPresentAutoplay.addEventListener('click', runAllAutoPlayDemos);
+    if (btnPresentTheme) btnPresentTheme.addEventListener('click', toggleOsTheme);
+    if (btnPresentFit) btnPresentFit.addEventListener('click', fitToScreen);
+
+    // ปุ่มรีเซ็ตหน้าจอกลับสู่ค่าเริ่มต้น
+    const btnResetWorkspace = document.getElementById('btn-reset-workspace');
+    if (btnResetWorkspace) {
+        btnResetWorkspace.addEventListener('click', () => {
+            if (confirm('รีเซ็ตหน้าจอทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?')) {
+                resetWorkspaceToDefault();
+            }
+        });
+    }
+
+    // ชุดหน้าจอโปรด (Presets)
+    const selectPreset = document.getElementById('select-workspace-preset');
+    const btnSavePreset = document.getElementById('btn-save-preset');
+    const btnDeletePreset = document.getElementById('btn-delete-preset');
+
+    if (selectPreset) {
+        selectPreset.addEventListener('change', (e) => loadSelectedPreset(e.target.value));
+    }
+    if (btnSavePreset) btnSavePreset.addEventListener('click', saveCurrentAsPreset);
+    if (btnDeletePreset) btnDeletePreset.addEventListener('click', deleteSelectedPreset);
+
+    // PWA Brand Studio Modal
+    const btnPwaStudio = document.getElementById('btn-pwa-studio');
+    const pwaStudioModal = document.getElementById('pwa-studio-modal');
+    const btnClosePwaStudio = document.getElementById('btn-close-pwa-studio');
+    const btnClosePwaStudioX = document.getElementById('btn-close-pwa-studio-x');
+    const btnSavePwaStudio = document.getElementById('btn-save-pwa-studio');
+    const btnResetPwaBrand = document.getElementById('btn-reset-pwa-brand');
+    const inputPwaName = document.getElementById('input-pwa-name');
+    const inputPwaTheme = document.getElementById('input-pwa-theme-color');
+    const inputPwaFile = document.getElementById('input-pwa-icon-file');
+    const btnCopyPwaCode = document.getElementById('btn-copy-pwa-code');
+
+    if (btnPwaStudio) btnPwaStudio.addEventListener('click', openPwaStudioModal);
+    if (btnClosePwaStudio) btnClosePwaStudio.addEventListener('click', closePwaStudioModal);
+    if (btnClosePwaStudioX) btnClosePwaStudio.addEventListener('click', closePwaStudioModal);
+    if (pwaStudioModal) {
+        pwaStudioModal.addEventListener('click', (e) => {
+            if (e.target === pwaStudioModal) closePwaStudioModal();
+        });
+    }
+    if (inputPwaName) inputPwaName.addEventListener('input', refreshPwaStudioPreview);
+    if (inputPwaTheme) inputPwaTheme.addEventListener('input', refreshPwaStudioPreview);
+    if (inputPwaFile) {
+        inputPwaFile.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressIconFile(file, (dataUrl) => {
+                state.customBrand.iconDataUrl = dataUrl;
+                refreshPwaStudioPreview();
+            });
+        });
+    }
+    if (btnResetPwaBrand) {
+        btnResetPwaBrand.addEventListener('click', () => {
+            state.customBrand = { name: '', iconDataUrl: '', themeColor: '#2563eb' };
+            if (inputPwaName) inputPwaName.value = '';
+            if (inputPwaTheme) inputPwaTheme.value = '#2563eb';
+            if (inputPwaFile) inputPwaFile.value = '';
+            refreshPwaStudioPreview();
+        });
+    }
+    if (btnSavePwaStudio) {
+        btnSavePwaStudio.addEventListener('click', () => {
+            if (inputPwaName) state.customBrand.name = inputPwaName.value.trim();
+            if (inputPwaTheme) state.customBrand.themeColor = inputPwaTheme.value || '#2563eb';
+            saveCustomBrand(state.customBrand);
+            updateAllShells();
+            scheduleAutoSave();
+            closePwaStudioModal();
+        });
+    }
+    if (btnCopyPwaCode) {
+        btnCopyPwaCode.addEventListener('click', async () => {
+            const codeBox = document.getElementById('pwa-generated-code');
+            if (!codeBox) return;
+            try {
+                await navigator.clipboard.writeText(codeBox.value);
+            } catch (err) {
+                codeBox.select();
+                document.execCommand('copy');
+            }
+            const prev = btnCopyPwaCode.textContent;
+            btnCopyPwaCode.textContent = 'คัดลอกโค้ดแล้ว! ✓';
+            setTimeout(() => { btnCopyPwaCode.textContent = prev; }, 2000);
+        });
+    }
+
+    // คีย์ลัด: กด Esc เพื่อออกจากโหมดพรีเซนต์หรือปิด Modal
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (state.isPresentationMode) togglePresentationMode(false);
+            closeShareModal();
+            closeCustomDeviceModal();
+            closePwaStudioModal();
+            if (manualModal) manualModal.classList.remove('active');
+        }
+    });
 
     // ปรับสเกลอัตโนมัติเมื่อผู้ใช้ย่อ/ขยายหน้าต่างเบราว์เซอร์
     window.addEventListener('resize', () => {
@@ -2220,15 +2955,18 @@ const setupEventListeners = () => {
 /**
  * ฟังก์ชันหลักในการเริ่มระบบ (Entry Point)
  */
-const init = () => {
+const init = async () => {
     // ลงทะเบียน Service Worker เพื่อให้ติดตั้ง DevSim เป็น PWA ลงมือถือได้จริง
     if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
         navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
-    // โหลดข้อมูล Custom Devices จาก Storage
+    // โหลดข้อมูล Custom Devices, Brand Studio และชุดหน้าจอโปรดจาก Storage
     state.customDevices = loadCustomDevices();
     state.allDevices = { ...DEFAULT_DEVICES, ...state.customDevices };
+    state.customBrand = loadCustomBrand();
+    state.presets = loadPresets();
+    renderPresetSelect('');
 
     // ผูก Event Listeners
     setupEventListeners();
@@ -2241,27 +2979,30 @@ const init = () => {
         });
     }, 30000);
 
-    // ตรวจสอบว่าเปิดผ่านลิงก์แชร์ที่มี State หรือไม่
-    let loadedFromShare = false;
+    // 1. ตรวจสอบลิงก์แชร์ (#s= แบบย่อ หรือ #state= แบบเดิม)
+    let loaded = false;
     const hash = window.location.hash;
-    if (hash && hash.includes('state=')) {
-        let rawState = hash.split('state=')[1];
-        if (rawState) {
-            rawState = rawState.split('&')[0];
-            loadedFromShare = importWorkspaceState(rawState);
-        }
+    if (hash && hash.includes('s=')) {
+        const rawCompact = hash.split('s=')[1].split('&')[0];
+        if (rawCompact) loaded = await decodeCompactStateAsync(rawCompact);
+    } else if (hash && hash.includes('state=')) {
+        const rawState = hash.split('state=')[1].split('&')[0];
+        if (rawState) loaded = importWorkspaceState(rawState);
     }
 
-    // หากไม่ได้เปิดจากลิงก์แชร์ ให้เปิดหน้าจอเริ่มต้น: iPhone 17 (Safari), Samsung Galaxy S24 (Chrome) และ Desktop 1080p
-    if (!loadedFromShare) {
-        createView('iphone-17', { deviceKey: 'iphone-17', screenMode: 'browser', x: 40, y: 30, isLocked: true });
-        createView('samsung-s24', { deviceKey: 'samsung-s24', screenMode: 'browser', x: 475, y: 30, isLocked: true });
-        createView('desktop-1080p', { deviceKey: 'desktop-1080p', screenMode: 'app', x: 880, y: 30, isLocked: true });
+    // 2. ถ้าไม่ได้เปิดจากลิงก์แชร์ ให้กู้คืน Auto-Save ล่าสุดจากเครื่อง
+    if (!loaded) {
+        try {
+            const savedAuto = localStorage.getItem(AUTO_WORKSPACE_KEY);
+            if (savedAuto) {
+                loaded = applyWorkspaceObject(JSON.parse(savedAuto));
+            }
+        } catch (err) {}
+    }
 
-        // คำนวณและปรับขนาดอัตโนมัติให้พอดีกับหน้าจอของผู้ใช้ทันที
-        setTimeout(() => {
-            fitToScreen();
-        }, 150);
+    // 3. หากยังไม่มีให้เปิดหน้าจอเริ่มต้น: iPhone 17 (Safari), Samsung Galaxy S24 (Chrome) และ Desktop 1080p
+    if (!loaded) {
+        resetWorkspaceToDefault();
     }
 };
 
